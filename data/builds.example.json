@@ -1,0 +1,18 @@
+[
+  {
+    "champion_key": "Ahri",
+    "role": "mid",
+    "archetype_label": "Mago de Movilidad (Custom)",
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [8112, 8139, 8140, 8106],
+      "sub_style_id": 8200,
+      "secondary_perks": [8226, 8210],
+      "stat_shards": [5005, 5008, 5011]
+    },
+    "starters": [1056, 2003, 3340],
+    "boots": [3020],
+    "core": [6655, 3118, 3089],
+    "situational": [3157, 4645, 3135, 3102]
+  }
+]

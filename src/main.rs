@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod icons;
 mod state;
 mod ui;
 
@@ -30,11 +31,12 @@ fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_title("Macro.gg — Coach ligero de LoL")
-            .with_inner_size([600.0, 560.0])
-            .with_min_inner_size([480.0, 420.0]),
+            .with_inner_size([680.0, 600.0])
+            .with_min_inner_size([540.0, 460.0]),
         ..Default::default()
     };
 
+    let ui_rt_handle = rt.handle().clone();
     let result = eframe::run_native(
         "Macro.gg",
         options,
@@ -43,7 +45,12 @@ fn main() -> eframe::Result<()> {
             rt_handle.spawn(async move {
                 run_background_worker(worker_state, rx, egui_ctx).await;
             });
-            Ok(Box::new(ui::MacroGgApp::new(cc, ui_state, ui_tx)))
+            Ok(Box::new(ui::MacroGgApp::new(
+                cc,
+                ui_state,
+                ui_tx,
+                ui_rt_handle,
+            )))
         }),
     );
 

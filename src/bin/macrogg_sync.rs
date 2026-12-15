@@ -17,6 +17,7 @@ struct CliArgs {
     matches: usize,
     delay_ms: u64,
     reset: bool,
+    rebuild_only: bool,
 }
 
 impl Default for CliArgs {
@@ -28,6 +29,7 @@ impl Default for CliArgs {
             matches: 60,
             delay_ms: 1250,
             reset: false,
+            rebuild_only: false,
         }
     }
 }
@@ -63,6 +65,7 @@ fn parse_args() -> CliArgs {
                 }
             }
             "--reset" => args.reset = true,
+            "--rebuild-only" => args.rebuild_only = true,
             "--help" | "-h" => {
                 print_help();
                 std::process::exit(0);
@@ -91,6 +94,7 @@ Opciones:
   --matches <N>        Máximo de partidas únicas nuevas a descargar (default: 60 = ~600 muestras)
   --delay-ms <N>       Pausa entre requests en ms (default: 1250ms, seguro para Riot Dev Key)
   --reset              Reinicia la caché estadística acumulada del parche actual
+  --rebuild-only       Regenera data/builds.json desde la caché local sin llamar a la API
 
 API Key:
   Poné tu key en la variable de entorno RIOT_API_KEY o creá un archivo .env en la raíz:
@@ -372,6 +376,102 @@ fn extract_runes(perks: &ParticipantPerksDto) -> Option<RunePageRecommendation> 
     })
 }
 
+/// Maps Feats of Strength Tier-3 upgraded boots back to their purchasable Tier-2 equivalents.
+fn normalize_boot_id(id: u32) -> u32 {
+    match id {
+        3170 => 3009, // Swiftmarch -> Boots of Swiftness
+        3171 => 3158, // Crimson Lucidity -> Ionian Boots of Lucidity
+        3172 => 3006, // Gunmetal Greaves -> Berserker's Greaves
+        3173 => 3111, // Chainlaced Crushers -> Mercury's Treads
+        3174 => 3047, // Armored Advance -> Plated Steelcaps
+        3175 => 3020, // Spellslinger's Shoes -> Sorcerer's Shoes
+        3176 => 3013, // Forever Forward -> Synchronized Souls
+        other => other,
+    }
+}
+
+fn best_key<K: Copy + Eq + std::hash::Hash>(map: &HashMap<K, f64>) -> Option<K> {
+    map.iter()
+        .max_by(|a, b| a.1.partial_cmp(b.1).unwrap_or(std::cmp::Ordering::Equal))
+        .map(|(&k, _)| k)
+}
+
+fn aggregate_runes_hierarchical(
+    catalog: &GameCatalog,
+    weighted_samples: &[(&StoredSample, f64)],
+) -> Option<RunePageRecommendation> {
+    // 1. Vote on winning (primary_style_id, keystone_id)
+    let mut keystone_votes: HashMap<(i64, i64), f64> = HashMap::new();
+    for (s, w) in weighted_samples {
+        let key = (s.runes.primary_style_id, s.runes.primary_perks[0]);
+        *keystone_votes.entry(key).or_insert(0.0) += *w;
+    }
+    let (primary_style_id, keystone) = best_key(&keystone_votes)?;
+
+    // 2. Filter to samples using the winning keystone to vote on each primary minor row independently
+    let matching_ks: Vec<(&StoredSample, f64)> = weighted_samples
+        .iter()
+        .copied()
+        .filter(|(s, _)| {
+            s.runes.primary_style_id == primary_style_id && s.runes.primary_perks[0] == keystone
+        })
+        .collect();
+
+    let mut primary_perks = [keystone, 0, 0, 0];
+    for slot in 1..4 {
+        let mut slot_votes: HashMap<i64, f64> = HashMap::new();
+        for (s, w) in &matching_ks {
+            *slot_votes.entry(s.runes.primary_perks[slot]).or_insert(0.0) += *w;
+        }
+        let chosen = best_key(&slot_votes).unwrap_or(matching_ks[0].0.runes.primary_perks[slot]);
+        primary_perks[slot] = catalog.ensure_valid_rune(primary_style_id, slot, chosen);
+    }
+
+    // 3. Vote on winning secondary style (preferring samples with the winning keystone)
+    let mut sub_style_votes: HashMap<i64, f64> = HashMap::new();
+    for (s, w) in &matching_ks {
+        if s.runes.sub_style_id != primary_style_id {
+            *sub_style_votes.entry(s.runes.sub_style_id).or_insert(0.0) += *w;
+        }
+    }
+    let sub_style_id = best_key(&sub_style_votes).unwrap_or(matching_ks[0].0.runes.sub_style_id);
+
+    // 4. Vote on individual secondary runes within that secondary style and pick top 2 from distinct rows
+    let mut sub_perk_votes: HashMap<i64, f64> = HashMap::new();
+    for (s, w) in &matching_ks {
+        if s.runes.sub_style_id == sub_style_id {
+            for &perk in &s.runes.secondary_perks {
+                *sub_perk_votes.entry(perk).or_insert(0.0) += *w;
+            }
+        }
+    }
+    let mut ranked_sub: Vec<(i64, f64)> = sub_perk_votes.into_iter().collect();
+    ranked_sub.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+    let raw_s1 = ranked_sub.first().map(|(id, _)| *id).unwrap_or(0);
+    let raw_s2 = ranked_sub.get(1).map(|(id, _)| *id).unwrap_or(0);
+    let secondary_perks = catalog.ensure_valid_secondary(sub_style_id, raw_s1, raw_s2);
+
+    // 5. Vote independently on each stat shard slot
+    let mut stat_shards = [5008, 5008, 5011];
+    for idx in 0..3 {
+        let mut shard_votes: HashMap<i64, f64> = HashMap::new();
+        for (s, w) in &matching_ks {
+            *shard_votes.entry(s.runes.stat_shards[idx]).or_insert(0.0) += *w;
+        }
+        if let Some(best_shard) = best_key(&shard_votes) {
+            stat_shards[idx] = best_shard;
+        }
+    }
+
+    Some(RunePageRecommendation {
+        primary_style_id,
+        primary_perks,
+        sub_style_id,
+        secondary_perks,
+        stat_shards,
+    })
+}
+
 fn aggregate_builds(catalog: &GameCatalog, cache: &PatchStatsCache) -> Vec<ExternalBuildEntry> {
     // Step 1: Compute per-player champion counts to detect OTPs
     let mut player_totals: HashMap<&str, u32> = HashMap::new();
@@ -412,8 +512,7 @@ fn aggregate_builds(catalog: &GameCatalog, cache: &PatchStatsCache) -> Vec<Exter
             .count() as u32;
         let winrate = (wins as f32 / total_games as f32) * 100.0;
 
-        let mut rune_scores: HashMap<(i64, [i64; 4], i64, [i64; 2], [i64; 3]), f64> =
-            HashMap::new();
+        let mut weighted_samples: Vec<(&StoredSample, f64)> = Vec::with_capacity(samples.len());
         let mut boots_scores: HashMap<u32, f64> = HashMap::new();
         let mut item_scores: HashMap<u32, f64> = HashMap::new();
         let mut spell_scores: HashMap<[u32; 2], f64> = HashMap::new();
@@ -428,17 +527,10 @@ fn aggregate_builds(catalog: &GameCatalog, cache: &PatchStatsCache) -> Vec<Exter
                 weight *= 2.5;
             }
 
-            let r = &s.runes;
-            let rune_key = (
-                r.primary_style_id,
-                r.primary_perks,
-                r.sub_style_id,
-                r.secondary_perks,
-                r.stat_shards,
-            );
-            *rune_scores.entry(rune_key).or_insert(0.0) += weight;
+            weighted_samples.push((*s, weight));
 
-            if let Some(b) = s.boots {
+            if let Some(raw_b) = s.boots {
+                let b = normalize_boot_id(raw_b);
                 if catalog.item_exists(b) {
                     *boots_scores.entry(b).or_insert(0.0) += weight;
                 }
@@ -457,10 +549,7 @@ fn aggregate_builds(catalog: &GameCatalog, cache: &PatchStatsCache) -> Vec<Exter
             *region_counts.entry(s.region.as_str()).or_insert(0) += 1;
         }
 
-        let Some((best_rune_key, _)) = rune_scores
-            .into_iter()
-            .max_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
-        else {
+        let Some(runes) = aggregate_runes_hierarchical(catalog, &weighted_samples) else {
             continue;
         };
 
@@ -478,15 +567,8 @@ fn aggregate_builds(catalog: &GameCatalog, cache: &PatchStatsCache) -> Vec<Exter
             .map(|(id, _)| *id)
             .collect();
 
-        let best_boots = boots_scores
-            .into_iter()
-            .max_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
-            .map(|(id, _)| vec![id]);
-
-        let best_spells = spell_scores
-            .into_iter()
-            .max_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
-            .map(|(sp, _)| sp);
+        let best_boots = best_key(&boots_scores).map(|id| vec![id]);
+        let best_spells = best_key(&spell_scores);
 
         let top_region = region_counts
             .into_iter()
@@ -509,13 +591,7 @@ fn aggregate_builds(catalog: &GameCatalog, cache: &PatchStatsCache) -> Vec<Exter
             winrate: Some(winrate),
             otp_games: Some(otp_games),
             summoner_spells: best_spells,
-            runes: RunePageRecommendation {
-                primary_style_id: best_rune_key.0,
-                primary_perks: best_rune_key.1,
-                sub_style_id: best_rune_key.2,
-                secondary_perks: best_rune_key.3,
-                stat_shards: best_rune_key.4,
-            },
+            runes,
             starters: None,
             boots: best_boots,
             core,
@@ -535,15 +611,6 @@ fn aggregate_builds(catalog: &GameCatalog, cache: &PatchStatsCache) -> Vec<Exter
 async fn main() {
     let args = parse_args();
 
-    let Some(api_key) = load_riot_api_key() else {
-        eprintln!("Error: no se encontró RIOT_API_KEY.");
-        eprintln!("Configurala en PowerShell con:");
-        eprintln!(r#"  $env:RIOT_API_KEY = "RGAPI-tu-clave-aca""#);
-        eprintln!("o creá un archivo .env en la raíz del proyecto con:");
-        eprintln!("  RIOT_API_KEY=RGAPI-tu-clave-aca");
-        std::process::exit(1);
-    };
-
     println!("Cargando catálogo de Data Dragon...");
     let catalog = match ddragon::load_catalog().await {
         Ok(c) => c,
@@ -558,6 +625,30 @@ async fn main() {
         catalog.patch, patch_mm
     );
 
+    let mut stats_cache = load_stats_cache(&patch_mm, args.reset);
+    let initial_samples = stats_cache.samples.len();
+
+    if args.rebuild_only {
+        let builds = aggregate_builds(&catalog, &stats_cache);
+        write_builds_json(&builds);
+        println!(
+            "Regenerado data/builds.json desde caché local: {} builds ({} muestras, parche {}).",
+            builds.len(),
+            stats_cache.samples.len(),
+            patch_mm
+        );
+        return;
+    }
+
+    let Some(api_key) = load_riot_api_key() else {
+        eprintln!("Error: no se encontró RIOT_API_KEY.");
+        eprintln!("Configurala en PowerShell con:");
+        eprintln!(r#"  $env:RIOT_API_KEY = "RGAPI-tu-clave-aca""#);
+        eprintln!("o creá un archivo .env en la raíz del proyecto con:");
+        eprintln!("  RIOT_API_KEY=RGAPI-tu-clave-aca");
+        std::process::exit(1);
+    };
+
     let mut riot = match RiotApiClient::new(&api_key, args.delay_ms) {
         Ok(c) => c,
         Err(e) => {
@@ -565,9 +656,6 @@ async fn main() {
             std::process::exit(1);
         }
     };
-
-    let mut stats_cache = load_stats_cache(&patch_mm, args.reset);
-    let initial_samples = stats_cache.samples.len();
 
     let platform = args.region.as_str();
     let regional = regional_routing(platform);
@@ -762,15 +850,7 @@ async fn main() {
     save_stats_cache(&patch_mm, &stats_cache);
 
     let builds = aggregate_builds(&catalog, &stats_cache);
-    let _ = fs::create_dir_all("data");
-    let json = serde_json::to_string_pretty(&builds).expect("Error serializando builds.json");
-
-    fs::write("data/builds.json", &json).expect("No se pudo escribir data/builds.json");
-    if let Ok(local) = std::env::var("LOCALAPPDATA") {
-        let dir = PathBuf::from(local).join("macrogg");
-        let _ = fs::create_dir_all(&dir);
-        let _ = fs::write(dir.join("builds.json"), &json);
-    }
+    write_builds_json(&builds);
 
     println!("\n=== Sincronización completa ===");
     println!("Parche:               {}", patch_mm);
@@ -782,5 +862,17 @@ async fn main() {
     );
     println!("Builds generadas:     {} (campeón + rol)", builds.len());
     println!("Guardado en:          data/builds.json");
-    println!("Tip: En Macro.gg tocá 'Recargar builds.json' (o reabrí la app) para verlas al instante.");
+    println!("Tip: En Macro.gg tocá 'Recargar builds' (o reabrí la app) para verlas al instante.");
+}
+
+fn write_builds_json(builds: &[ExternalBuildEntry]) {
+    let _ = fs::create_dir_all("data");
+    let json = serde_json::to_string_pretty(builds).expect("Error serializando builds.json");
+
+    fs::write("data/builds.json", &json).expect("No se pudo escribir data/builds.json");
+    if let Ok(local) = std::env::var("LOCALAPPDATA") {
+        let dir = PathBuf::from(local).join("macrogg");
+        let _ = fs::create_dir_all(&dir);
+        let _ = fs::write(dir.join("builds.json"), &json);
+    }
 }

@@ -93,12 +93,34 @@ impl ExternalBuildStore {
         Self::default()
     }
 
-    pub fn find(&self, champ_key: &str, role: Role) -> Option<&ExternalBuildEntry> {
+    pub fn find(&self, champ_key: &str, role: Role, allow_low_sample: bool) -> Option<&ExternalBuildEntry> {
         let list = self.entries.get(&champ_key.to_ascii_lowercase())?;
-        list.iter()
-            .find(|e| e.role == Some(role))
-            .or_else(|| list.iter().find(|e| e.role.is_none()))
-            .or_else(|| list.first())
+        let is_reliable = |e: &ExternalBuildEntry| -> bool {
+            // Hand-crafted custom entries (games == None) are always trusted.
+            // Riot API aggregated entries require >= 3 games (or >= 2 OTP games) to override a curated preset.
+            match e.games {
+                None => true,
+                Some(g) => allow_low_sample || g >= 3 || e.otp_games.unwrap_or(0) >= 2,
+            }
+        };
+
+        // 1. Exact role match with reliable sample
+        if let Some(exact) = list.iter().find(|e| e.role == Some(role) && is_reliable(e)) {
+            return Some(exact);
+        }
+        // 2. Role-agnostic custom entry
+        if let Some(any_role) = list.iter().find(|e| e.role.is_none() && is_reliable(e)) {
+            return Some(any_role);
+        }
+        // 3. Only fall back to another role if no curated preset exists (allow_low_sample == true)
+        if allow_low_sample {
+            return list
+                .iter()
+                .filter(|e| e.role == Some(role))
+                .max_by_key(|e| e.games.unwrap_or(0))
+                .or_else(|| list.iter().max_by_key(|e| e.games.unwrap_or(0)));
+        }
+        None
     }
 }
 
@@ -248,6 +270,118 @@ pub fn builtin_preset(champ_key: &str, role: Role) -> Option<PresetBuild> {
             situational_items: vec![3157, 3065, 3075, 6665],
         },
         // --- JUNGLE ---
+        "briar" => PresetBuild {
+            archetype_label: "Jungla Diver / Luchadora AD",
+            damage_kind: DamageKind::Physical,
+            runes: RunePageRecommendation {
+                primary_style_id: PRECISION,
+                primary_perks: [8005, 9111, 9104, 8014], // Press the Attack, Triumph, Alacrity, Coup de Grace
+                sub_style_id: DOMINATION,
+                secondary_perks: [8143, 8135], // Sudden Impact, Treasure Hunter
+                stat_shards: [SHARD_AS, SHARD_ADAPTIVE, SHARD_HP_FLAT],
+            },
+            default_boots: 3047,
+            core_items: vec![3748, 3071, 6333], // Titanic Hydra, Black Cleaver, Death's Dance
+            situational_items: vec![3053, 3065, 3026, 6610, 3153],
+        },
+        "masteryi" | "belveth" | "nocturne" | "trundle" => PresetBuild {
+            archetype_label: "Jungla On-Hit / Velocidad de Ataque",
+            damage_kind: DamageKind::Physical,
+            runes: RunePageRecommendation {
+                primary_style_id: PRECISION,
+                primary_perks: [8008, 9111, 9104, 8014], // Lethal Tempo
+                sub_style_id: INSPIRATION,
+                secondary_perks: [8304, 8347],
+                stat_shards: [SHARD_AS, SHARD_ADAPTIVE, SHARD_HP_FLAT],
+            },
+            default_boots: 3047,
+            core_items: vec![3153, 3124, 6672],
+            situational_items: vec![6333, 3091, 3026, 3053],
+        },
+        "warwick" | "volibear" | "pantheon" | "reksai" | "kindred" => PresetBuild {
+            archetype_label: "Jungla Skirmisher / Presión Temprana",
+            damage_kind: DamageKind::Physical,
+            runes: RunePageRecommendation {
+                primary_style_id: PRECISION,
+                primary_perks: [8005, 9111, 9104, 8299], // Press the Attack
+                sub_style_id: INSPIRATION,
+                secondary_perks: [8304, 8347],
+                stat_shards: [SHARD_AS, SHARD_ADAPTIVE, SHARD_HP_FLAT],
+            },
+            default_boots: 3047,
+            core_items: vec![6631, 6610, 3053],
+            situational_items: vec![6333, 3071, 3156, 3026],
+        },
+        "hecarim" | "udyr" | "lillia" => PresetBuild {
+            archetype_label: "Jungla Velocidad / Tempo",
+            damage_kind: DamageKind::Physical,
+            runes: RunePageRecommendation {
+                primary_style_id: SORCERY,
+                primary_perks: [8230, 8275, 8234, 8232], // Phase Rush
+                sub_style_id: INSPIRATION,
+                secondary_perks: [8304, 8347],
+                stat_shards: [SHARD_AH, SHARD_ADAPTIVE, SHARD_HP_SCALE],
+            },
+            default_boots: 3158,
+            core_items: vec![3161, 3071, 3053],
+            situational_items: vec![6333, 3156, 3742, 3065],
+        },
+        "shaco" => PresetBuild {
+            archetype_label: "Jungla Asesino / Emboscada",
+            damage_kind: DamageKind::Physical,
+            runes: RunePageRecommendation {
+                primary_style_id: DOMINATION,
+                primary_perks: [9923, 8143, 8140, 8105], // Hail of Blades
+                sub_style_id: PRECISION,
+                secondary_perks: [9104, 8014],
+                stat_shards: [SHARD_AS, SHARD_ADAPTIVE, SHARD_HP_FLAT],
+            },
+            default_boots: 3006,
+            core_items: vec![3142, 6676, 3031],
+            situational_items: vec![3036, 3814, 3026, 6695],
+        },
+        "diana" | "sylas" | "elise" | "evelynn" | "nidalee" | "taliyah" => PresetBuild {
+            archetype_label: "Jungla / Mid AP Burst",
+            damage_kind: DamageKind::Magic,
+            runes: RunePageRecommendation {
+                primary_style_id: DOMINATION,
+                primary_perks: [8112, 8143, 8140, 8135],
+                sub_style_id: SORCERY,
+                secondary_perks: [8210, 8232],
+                stat_shards: [SHARD_AS, SHARD_ADAPTIVE, SHARD_HP_FLAT],
+            },
+            default_boots: 3020,
+            core_items: vec![3115, 6653, 3157],
+            situational_items: vec![3089, 4645, 3135, 3102],
+        },
+        "riven" | "renekton" | "ambessa" | "kled" | "olaf" => PresetBuild {
+            archetype_label: "Luchador AD / Conquistador",
+            damage_kind: DamageKind::Physical,
+            runes: RunePageRecommendation {
+                primary_style_id: PRECISION,
+                primary_perks: [8010, 9111, 9105, 8299], // Conqueror + Legend: Haste
+                sub_style_id: RESOLVE,
+                secondary_perks: [8473, 8451],
+                stat_shards: [SHARD_ADAPTIVE, SHARD_ADAPTIVE, SHARD_HP_FLAT],
+            },
+            default_boots: 3158,
+            core_items: vec![6692, 6610, 6333],
+            situational_items: vec![3071, 3053, 3156, 3026],
+        },
+        "ornn" | "malphite" | "shen" | "drmundo" | "ksante" | "chogath" | "sion" => PresetBuild {
+            archetype_label: "Tanque Top / Aliento del Agónico",
+            damage_kind: DamageKind::Tank,
+            runes: RunePageRecommendation {
+                primary_style_id: RESOLVE,
+                primary_perks: [8437, 8446, 8429, 8451], // Grasp of the Undying
+                sub_style_id: INSPIRATION,
+                secondary_perks: [8345, 8410],
+                stat_shards: [SHARD_AH, SHARD_HP_SCALE, SHARD_HP_FLAT],
+            },
+            default_boots: 3047,
+            core_items: vec![3068, 3075, 2504],
+            situational_items: vec![6665, 3110, 3143, 3084],
+        },
         "leesin" | "viego" | "jarvaniv" | "xinzhao" | "vi" => PresetBuild {
             archetype_label: "Jungla Luchador AD",
             damage_kind: DamageKind::Physical,

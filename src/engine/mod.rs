@@ -71,7 +71,15 @@ impl RecommendationEngine {
             .map(|c| c.key_name.clone())
             .unwrap_or_else(|| champ_name.clone());
 
-        // 1. Base recommendation: external builds.json > built-in curated preset > smart archetype fallback
+        // 1. Base recommendation:
+        //    Priority:
+        //      a) Reliable Riot API / custom builds.json entry (>= 3 games or >= 2 OTP games or hand-edited)
+        //      b) Built-in curated preset for this champion
+        //      c) Low-sample Riot API entry (if champion has no curated preset)
+        //      d) Smart primary-tag archetype fallback
+        let has_curated = builtin_preset(&champ_key, role).is_some();
+        let ext_match = self.external.find(&champ_key, role, !has_curated);
+
         let (
             mut runes,
             damage_kind,
@@ -83,7 +91,7 @@ impl RecommendationEngine {
             mut core_ids,
             mut sit_ids,
             custom_starters,
-        ) = if let Some(ext) = self.external.find(&champ_key, role) {
+        ) = if let Some(ext) = ext_match {
             let dk = infer_damage_kind(champ, role);
             let stats_badge = format_meta_stats(ext);
             let src = match (&ext.region, &ext.patch) {
@@ -512,10 +520,12 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
     };
 
     let has = |t: &str| c.tags.iter().any(|tag| tag.eq_ignore_ascii_case(t));
+    let primary_tag = c.tags.first().map(|s| s.as_str()).unwrap_or("");
+    let is_primary = |t: &str| primary_tag.eq_ignore_ascii_case(t);
     let is_ap = c.magic > c.attack;
 
     if role == Role::Support {
-        if has("Tank") || c.defense >= 7 {
+        if is_primary("Tank") || (has("Tank") && c.defense >= 7) {
             return PresetBuild {
                 archetype_label: "Soporte Tanque / Engage",
                 damage_kind: DamageKind::Tank,
@@ -530,7 +540,7 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
                 core_items: vec![3190, 3109, 3050],
                 situational_items: vec![3075, 3110, 2504, 3107],
             };
-        } else if has("Mage") && !has("Support") {
+        } else if is_primary("Mage") {
             return PresetBuild {
                 archetype_label: "Soporte Mago / Daño",
                 damage_kind: DamageKind::Magic,
@@ -563,7 +573,7 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
         }
     }
 
-    if has("Marksman") || role == Role::Bot {
+    if is_primary("Marksman") || role == Role::Bot {
         return PresetBuild {
             archetype_label: "Tirador AD / Crítico",
             damage_kind: DamageKind::Physical,
@@ -580,7 +590,42 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
         };
     }
 
-    if has("Tank") && c.defense >= 7 {
+    // Check PRIMARY Fighter BEFORE Assassin so Fighter/Assassin hybrids (Briar, Riven, Yi, Nocturne, Pantheon, etc.)
+    // get Precision (Conqueror/PTA) bruiser builds instead of Electrocute Lethality!
+    if is_primary("Fighter") {
+        if is_ap {
+            return PresetBuild {
+                archetype_label: "Luchador AP",
+                damage_kind: DamageKind::Magic,
+                runes: RunePageRecommendation {
+                    primary_style_id: PRECISION,
+                    primary_perks: [8010, 9111, 9104, 8299],
+                    sub_style_id: RESOLVE,
+                    secondary_perks: [8473, 8451],
+                    stat_shards: [SHARD_AS, SHARD_ADAPTIVE, SHARD_HP_FLAT],
+                },
+                default_boots: 3047,
+                core_items: vec![4633, 6653, 3157],
+                situational_items: vec![3116, 3089, 3135, 3102],
+            };
+        }
+        return PresetBuild {
+            archetype_label: "Luchador AD",
+            damage_kind: DamageKind::Physical,
+            runes: RunePageRecommendation {
+                primary_style_id: PRECISION,
+                primary_perks: [8010, 9111, 9104, 8299],
+                sub_style_id: RESOLVE,
+                secondary_perks: [8473, 8451],
+                stat_shards: [SHARD_AS, SHARD_ADAPTIVE, SHARD_HP_FLAT],
+            },
+            default_boots: 3047,
+            core_items: vec![6610, 3071, 3053],
+            situational_items: vec![6333, 3156, 3026, 3075],
+        };
+    }
+
+    if is_primary("Tank") || (has("Tank") && c.defense >= 8) {
         return PresetBuild {
             archetype_label: "Tanque / Frontline",
             damage_kind: DamageKind::Tank,
@@ -597,7 +642,7 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
         };
     }
 
-    if has("Assassin") && !is_ap {
+    if is_primary("Assassin") && !is_ap {
         return PresetBuild {
             archetype_label: "Asesino AD / Letalidad",
             damage_kind: DamageKind::Physical,
@@ -614,7 +659,7 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
         };
     }
 
-    if is_ap && has("Assassin") {
+    if is_ap && is_primary("Assassin") {
         return PresetBuild {
             archetype_label: "Asesino AP",
             damage_kind: DamageKind::Magic,
@@ -631,24 +676,7 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
         };
     }
 
-    if is_ap && has("Fighter") {
-        return PresetBuild {
-            archetype_label: "Luchador AP",
-            damage_kind: DamageKind::Magic,
-            runes: RunePageRecommendation {
-                primary_style_id: PRECISION,
-                primary_perks: [8010, 9111, 9104, 8299],
-                sub_style_id: RESOLVE,
-                secondary_perks: [8473, 8451],
-                stat_shards: [SHARD_AS, SHARD_ADAPTIVE, SHARD_HP_FLAT],
-            },
-            default_boots: 3047,
-            core_items: vec![4633, 6653, 3157],
-            situational_items: vec![3116, 3089, 3135, 3102],
-        };
-    }
-
-    if is_ap || has("Mage") {
+    if is_ap || is_primary("Mage") {
         let uses_mana = c.partype.eq_ignore_ascii_case("Mana");
         let first_item = if uses_mana { 6655 } else { 6653 };
         return PresetBuild {
@@ -779,5 +807,45 @@ mod tests {
         let rec = engine.recommend(&catalog, 266, Role::Jungle, &[]);
         assert!(rec.starters.iter().any(|i| matches!(i.id, 1101..=1103)));
         assert!(rec.summoner_spells.contains(&SPELL_SMITE));
+    }
+
+    #[test]
+    fn briar_and_fighter_assassins_never_get_electrocute() {
+        let mut catalog = mock_catalog();
+        catalog.champions.insert(
+            233,
+            ChampionInfo {
+                id: 233,
+                key_name: "Briar".to_string(),
+                name: "Briar".to_string(),
+                tags: vec!["Fighter".to_string(), "Assassin".to_string()],
+                partype: "Fury".to_string(),
+                attack: 9,
+                defense: 5,
+                magic: 3,
+            },
+        );
+        catalog.champions.insert(
+            999,
+            ChampionInfo {
+                id: 999,
+                key_name: "CustomFighterAssassin".to_string(),
+                name: "CustomFighterAssassin".to_string(),
+                tags: vec!["Fighter".to_string(), "Assassin".to_string()],
+                partype: "Mana".to_string(),
+                attack: 8,
+                defense: 5,
+                magic: 2,
+            },
+        );
+
+        let engine = RecommendationEngine::new();
+        let briar = engine.recommend(&catalog, 233, Role::Jungle, &[]);
+        assert_eq!(briar.runes.primary_style_id, PRECISION);
+        assert_eq!(briar.runes.primary_perks[0], 8005); // Press the Attack, NOT Electrocute
+
+        let generic = engine.recommend(&catalog, 999, Role::Jungle, &[]);
+        assert_eq!(generic.runes.primary_style_id, PRECISION);
+        assert_eq!(generic.runes.primary_perks[0], 8010); // Conqueror, NOT Electrocute
     }
 }

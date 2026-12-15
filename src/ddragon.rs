@@ -58,6 +58,8 @@ pub struct GameCatalog {
     pub champions_sorted: Vec<ChampionInfo>,
     pub items: HashMap<u32, ItemInfo>,
     pub rune_names: HashMap<i64, String>,
+    pub rune_icons: HashMap<i64, String>,
+    pub style_icons: HashMap<i64, String>,
     /// style_id -> 4 slots (slot 0 = keystones, slots 1..=3 = minor rows)
     pub rune_trees: HashMap<i64, Vec<Vec<i64>>>,
     pub loaded_from_network: bool,
@@ -106,6 +108,61 @@ impl GameCatalog {
             (Some(a), Some(b)) => format!("{}.{}", a, b),
             _ => self.patch.clone(),
         }
+    }
+
+    pub fn champion_icon_url(&self, champ_key: &str) -> Option<String> {
+        if self.patch.is_empty() {
+            return None;
+        }
+        Some(format!(
+            "{}/cdn/{}/img/champion/{}.png",
+            DDRAGON_BASE, self.patch, champ_key
+        ))
+    }
+
+    pub fn item_icon_url(&self, id: u32) -> Option<String> {
+        if self.patch.is_empty() {
+            return None;
+        }
+        Some(format!(
+            "{}/cdn/{}/img/item/{}.png",
+            DDRAGON_BASE, self.patch, id
+        ))
+    }
+
+    pub fn rune_icon_url(&self, id: i64) -> Option<String> {
+        self.rune_icons
+            .get(&id)
+            .map(|rel| format!("{}/cdn/img/{}", DDRAGON_BASE, rel))
+    }
+
+    pub fn style_icon_url(&self, style_id: i64) -> Option<String> {
+        self.style_icons
+            .get(&style_id)
+            .map(|rel| format!("{}/cdn/img/{}", DDRAGON_BASE, rel))
+    }
+
+    pub fn spell_icon_url(&self, spell_id: u32) -> Option<String> {
+        if self.patch.is_empty() {
+            return None;
+        }
+        let filename = match spell_id {
+            1 => "SummonerBoost.png",
+            3 => "SummonerExhaust.png",
+            4 => "SummonerFlash.png",
+            6 => "SummonerHaste.png",
+            7 => "SummonerHeal.png",
+            11 => "SummonerSmite.png",
+            12 => "SummonerTeleport.png",
+            14 => "SummonerDot.png",
+            21 => "SummonerBarrier.png",
+            32 => "SummonerSnowball.png",
+            _ => return None,
+        };
+        Some(format!(
+            "{}/cdn/{}/img/spell/{}",
+            DDRAGON_BASE, self.patch, filename
+        ))
     }
 
     pub fn rune_name(&self, id: i64) -> String {
@@ -386,6 +443,8 @@ struct DDragonGold {
 #[derive(Deserialize)]
 struct DDragonRuneTree {
     id: i64,
+    #[serde(default)]
+    icon: String,
     slots: Vec<DDragonRuneSlot>,
 }
 
@@ -398,6 +457,8 @@ struct DDragonRuneSlot {
 struct DDragonRune {
     id: i64,
     name: String,
+    #[serde(default)]
+    icon: String,
 }
 
 fn parse_catalog(
@@ -455,13 +516,21 @@ fn parse_catalog(
     }
 
     let mut rune_names = HashMap::new();
+    let mut rune_icons = HashMap::new();
+    let mut style_icons = HashMap::new();
     let mut rune_trees = HashMap::new();
     for tree in rune_trees_raw {
+        if !tree.icon.is_empty() {
+            style_icons.insert(tree.id, tree.icon);
+        }
         let mut tree_slots = Vec::new();
         for slot in tree.slots {
             let mut slot_ids = Vec::new();
             for rune in slot.runes {
                 rune_names.insert(rune.id, rune.name);
+                if !rune.icon.is_empty() {
+                    rune_icons.insert(rune.id, rune.icon);
+                }
                 slot_ids.push(rune.id);
             }
             tree_slots.push(slot_ids);
@@ -475,6 +544,8 @@ fn parse_catalog(
         champions_sorted,
         items,
         rune_names,
+        rune_icons,
+        style_icons,
         rune_trees,
         loaded_from_network,
     })

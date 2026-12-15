@@ -1,15 +1,22 @@
 use macrogg::ddragon::GameCatalog;
 use macrogg::engine::types::{BuildRecommendation, Role};
+use macrogg::lcu::spells::FlashKey;
 use macrogg::lcu::SummonerProfile;
+use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
+use std::fs;
+use std::path::PathBuf;
 
 const MAX_LOGS: usize = 12;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct AppSettings {
     pub auto_import_runes: bool,
     pub auto_import_build: bool,
+    pub auto_import_spells: bool,
     pub import_on_hover: bool,
+    pub flash_key: FlashKey,
 }
 
 impl Default for AppSettings {
@@ -17,7 +24,38 @@ impl Default for AppSettings {
         Self {
             auto_import_runes: true,
             auto_import_build: true,
+            auto_import_spells: true,
             import_on_hover: true,
+            flash_key: FlashKey::F,
+        }
+    }
+}
+
+impl AppSettings {
+    fn path() -> PathBuf {
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            PathBuf::from(local).join("macrogg").join("settings.json")
+        } else {
+            PathBuf::from("settings.json")
+        }
+    }
+
+    pub fn load() -> Self {
+        if let Ok(raw) = fs::read_to_string(Self::path()) {
+            if let Ok(parsed) = serde_json::from_str::<Self>(&raw) {
+                return parsed;
+            }
+        }
+        Self::default()
+    }
+
+    pub fn save(&self) {
+        let path = Self::path();
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        if let Ok(json) = serde_json::to_string_pretty(self) {
+            let _ = fs::write(path, json);
         }
     }
 }
@@ -26,6 +64,7 @@ impl Default for AppSettings {
 pub enum WorkerCommand {
     ImportRunesNow,
     ImportBuildNow,
+    ImportSpellsNow,
     ImportAllNow,
     SelectManualChampion { champ_id: i64, role: Role },
     UpdateSettings(AppSettings),
@@ -61,7 +100,7 @@ impl Default for AppState {
             in_champ_select: false,
             catalog: GameCatalog::default(),
             catalog_status: "Cargando Data Dragon...".to_string(),
-            settings: AppSettings::default(),
+            settings: AppSettings::load(),
             active_champ_id: None,
             active_role: Role::Mid,
             enemy_champs: Vec::new(),

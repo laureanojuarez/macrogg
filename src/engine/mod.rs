@@ -10,6 +10,10 @@ use crate::engine::presets::{
 use crate::engine::types::{
     BuildRecommendation, DamageKind, ItemEntry, Role, RunePageRecommendation,
 };
+use crate::lcu::spells::{
+    SPELL_BARRIER, SPELL_EXHAUST, SPELL_FLASH, SPELL_GHOST, SPELL_HEAL, SPELL_IGNITE, SPELL_SMITE,
+    SPELL_TELEPORT,
+};
 
 const HEAVY_HEALERS: &[&str] = &[
     "aatrox", "soraka", "warwick", "drmundo", "vladimir", "sylas", "briar", "swain", "zac",
@@ -74,6 +78,7 @@ impl RecommendationEngine {
             archetype_label,
             source_label,
             meta_stats_label,
+            external_spells,
             mut default_boots,
             mut core_ids,
             mut sit_ids,
@@ -93,6 +98,7 @@ impl RecommendationEngine {
                     .unwrap_or_else(|| "Meta High Elo / OTP".to_string()),
                 src,
                 stats_badge,
+                ext.summoner_spells,
                 ext.boots
                     .as_ref()
                     .and_then(|b| b.first().copied())
@@ -108,6 +114,7 @@ impl RecommendationEngine {
                 preset.archetype_label.to_string(),
                 "Preset curado".to_string(),
                 None,
+                None,
                 preset.default_boots,
                 preset.core_items,
                 preset.situational_items,
@@ -121,12 +128,15 @@ impl RecommendationEngine {
                 fallback.archetype_label.to_string(),
                 "Motor adaptativo".to_string(),
                 None,
+                None,
                 fallback.default_boots,
                 fallback.core_items,
                 fallback.situational_items,
                 None,
             )
         };
+
+        let summoner_spells = resolve_summoner_spells(&champ_key, champ, role, external_spells);
 
         // 2. Role-aware starter items
         let starters = if let Some(custom) = custom_starters {
@@ -288,6 +298,7 @@ impl RecommendationEngine {
             archetype_label,
             source_label,
             meta_stats_label,
+            summoner_spells,
             runes,
             starters,
             boots: boots_list,
@@ -295,6 +306,71 @@ impl RecommendationEngine {
             situational,
             adaptations,
             enemy_profile_summary,
+        }
+    }
+}
+
+fn resolve_summoner_spells(
+    champ_key: &str,
+    champ: Option<&ChampionInfo>,
+    role: Role,
+    external_spells: Option<[u32; 2]>,
+) -> [u32; 2] {
+    let key = champ_key.to_ascii_lowercase();
+
+    // Jungle safety net: ALWAYS ensure Smite is equipped
+    if role == Role::Jungle {
+        if let Some(ext) = external_spells {
+            if ext[0] == SPELL_SMITE || ext[1] == SPELL_SMITE {
+                return ext;
+            }
+        }
+        return match key.as_str() {
+            "hecarim" | "udyr" | "karthus" => [SPELL_GHOST, SPELL_SMITE],
+            "shaco" => [SPELL_IGNITE, SPELL_SMITE],
+            _ => [SPELL_FLASH, SPELL_SMITE],
+        };
+    }
+
+    if let Some(ext) = external_spells {
+        if ext[0] != 0 && ext[1] != 0 && ext[0] != ext[1] {
+            return ext;
+        }
+    }
+
+    // Champion-specific preferences when not overridden by Riot API data
+    match key.as_str() {
+        "darius" | "nasus" | "singed" | "tryndamere" => return [SPELL_FLASH, SPELL_GHOST],
+        "garen" | "katarina" | "zed" | "talon" | "qiyana" | "akali" | "fizz" | "leblanc"
+        | "yasuo" | "yone" | "pyke" => return [SPELL_FLASH, SPELL_IGNITE],
+        "camille" | "gwen" => return [SPELL_TELEPORT, SPELL_IGNITE],
+        "yuumi" => return [SPELL_EXHAUST, SPELL_HEAL],
+        _ => {}
+    }
+
+    let has = |tag: &str| {
+        champ
+            .map(|c| c.tags.iter().any(|t| t.eq_ignore_ascii_case(tag)))
+            .unwrap_or(false)
+    };
+
+    match role {
+        Role::Top => [SPELL_FLASH, SPELL_TELEPORT],
+        Role::Jungle => [SPELL_FLASH, SPELL_SMITE],
+        Role::Mid => {
+            if has("Assassin") {
+                [SPELL_FLASH, SPELL_IGNITE]
+            } else {
+                [SPELL_FLASH, SPELL_TELEPORT]
+            }
+        }
+        Role::Bot => [SPELL_FLASH, SPELL_BARRIER],
+        Role::Support => {
+            if has("Tank") || has("Assassin") {
+                [SPELL_FLASH, SPELL_IGNITE]
+            } else {
+                [SPELL_FLASH, SPELL_HEAL]
+            }
         }
     }
 }
@@ -702,5 +778,6 @@ mod tests {
         let engine = RecommendationEngine::new();
         let rec = engine.recommend(&catalog, 266, Role::Jungle, &[]);
         assert!(rec.starters.iter().any(|i| matches!(i.id, 1101..=1103)));
+        assert!(rec.summoner_spells.contains(&SPELL_SMITE));
     }
 }

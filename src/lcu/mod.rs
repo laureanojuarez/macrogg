@@ -2,6 +2,7 @@ pub mod champ_select;
 pub mod item_sets;
 pub mod lockfile;
 pub mod runes;
+pub mod spells;
 
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use champ_select::ChampSelectSession;
@@ -156,6 +157,23 @@ impl LcuClient {
             let status = resp.status();
             let text = resp.text().await.unwrap_or_default();
             return Err(format!("PUT {} falló ({}): {}", path, status, text));
+        }
+        Ok(())
+    }
+
+    pub async fn patch_json<T: Serialize>(&self, path: &str, body: &T) -> Result<(), String> {
+        let resp = self
+            .http
+            .patch(format!("{}{}", self.base_url, path))
+            .json(body)
+            .send()
+            .await
+            .map_err(|e| format!("Error PATCH {}: {}", path, e))?;
+
+        if !resp.status().is_success() {
+            let status = resp.status();
+            let text = resp.text().await.unwrap_or_default();
+            return Err(format!("PATCH {} falló ({}): {}", path, status, text));
         }
         Ok(())
     }

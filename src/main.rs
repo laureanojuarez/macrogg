@@ -6,7 +6,7 @@ mod ui;
 use macrogg::{ddragon, engine, lcu};
 use engine::types::Role;
 use engine::RecommendationEngine;
-use lcu::{item_sets, lockfile, runes, LcuClient};
+use lcu::{item_sets, lockfile, runes, spells, LcuClient};
 use state::{AppState, WorkerCommand};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
@@ -107,6 +107,7 @@ async fn run_background_worker(
             Some(cmd) = rx.recv() => {
                 match cmd {
                     WorkerCommand::UpdateSettings(new_settings) => {
+                        new_settings.save();
                         state.write().unwrap().settings = new_settings;
                     }
                     WorkerCommand::ReloadExternalBuilds => {
@@ -128,15 +129,20 @@ async fn run_background_worker(
                         egui_ctx.request_repaint();
                     }
                     WorkerCommand::ImportRunesNow => {
-                        do_import(&state, lcu_client.as_ref(), true, false).await;
+                        do_import(&state, lcu_client.as_ref(), true, false, false).await;
                         egui_ctx.request_repaint();
                     }
                     WorkerCommand::ImportBuildNow => {
-                        do_import(&state, lcu_client.as_ref(), false, true).await;
+                        do_import(&state, lcu_client.as_ref(), false, true, false).await;
+                        egui_ctx.request_repaint();
+                    }
+                    WorkerCommand::ImportSpellsNow => {
+                        do_import(&state, lcu_client.as_ref(), false, false, true).await;
                         egui_ctx.request_repaint();
                     }
                     WorkerCommand::ImportAllNow => {
-                        do_import(&state, lcu_client.as_ref(), true, true).await;
+                        let in_cs = state.read().unwrap().in_champ_select;
+                        do_import(&state, lcu_client.as_ref(), true, true, in_cs).await;
                         egui_ctx.request_repaint();
                     }
                 }
@@ -257,7 +263,7 @@ async fn run_background_worker(
                                 last_seen_cs_signature = Some(cs_sig);
                                 state_dirty = true;
 
-                                let (auto_runes, auto_build, on_hover) = {
+                                let (auto_runes, auto_build, auto_spells, on_hover) = {
                                     let mut s = state.write().unwrap();
                                     s.active_champ_id = Some(cs.champion_id);
                                     s.active_role = role;
@@ -267,18 +273,26 @@ async fn run_background_worker(
                                     (
                                         s.settings.auto_import_runes,
                                         s.settings.auto_import_build,
+                                        s.settings.auto_import_spells,
                                         s.settings.import_on_hover,
                                     )
                                 };
 
                                 let import_sig = (cs.champion_id, role, sorted_enemies);
                                 let should_auto_import = (cs.is_locked_in || on_hover)
-                                    && (auto_runes || auto_build)
+                                    && (auto_runes || auto_build || auto_spells)
                                     && last_imported_signature.as_ref() != Some(&import_sig);
 
                                 if should_auto_import {
                                     last_imported_signature = Some(import_sig);
-                                    do_import(&state, Some(client_ref), auto_runes, auto_build).await;
+                                    do_import(
+                                        &state,
+                                        Some(client_ref),
+                                        auto_runes,
+                                        auto_build,
+                                        auto_spells,
+                                    )
+                                    .await;
                                 }
                             }
                         }
@@ -342,6 +356,7 @@ async fn do_import(
     lcu: Option<&LcuClient>,
     import_runes: bool,
     import_build: bool,
+    import_spells: bool,
 ) {
     let Some(client) = lcu else {
         state
@@ -351,7 +366,10 @@ async fn do_import(
         return;
     };
 
-    let rec = { state.read().unwrap().recommendation.clone() };
+    let (rec, flash_key) = {
+        let s = state.read().unwrap();
+        (s.recommendation.clone(), s.settings.flash_key)
+    };
     let Some(rec) = rec else {
         state
             .write()
@@ -377,12 +395,19 @@ async fn do_import(
         }
     }
 
+    if import_spells {
+        match spells::import_summoner_spells(client, rec.summoner_spells, flash_key).await {
+            Ok(_) => successes.push("hechizos"),
+            Err(e) => errors.push(format!("Hechizos: {}", e)),
+        }
+    }
+
     let mut s = state.write().unwrap();
     if !successes.is_empty() {
         s.push_log(
             format!(
-                "✓ {} de {} ({}) importadas al cliente.",
-                successes.join(" y "),
+                "✓ {} de {} ({}) aplicados al cliente.",
+                successes.join(", "),
                 rec.champion_name,
                 rec.role.label()
             ),

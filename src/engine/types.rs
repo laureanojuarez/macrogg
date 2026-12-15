@@ -98,6 +98,7 @@ pub struct BuildRecommendation {
     pub archetype_label: String,
     pub source_label: String,
     pub meta_stats_label: Option<String>,
+    pub summoner_spells: [u32; 2],
     pub runes: RunePageRecommendation,
     pub starters: Vec<ItemEntry>,
     pub boots: Vec<ItemEntry>,

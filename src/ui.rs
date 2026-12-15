@@ -3,6 +3,7 @@ use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2, Viewport
 use macrogg::ddragon::GameCatalog;
 use macrogg::engine::types::{ItemEntry, Role};
 use macrogg::lcu::format_gameflow_phase;
+use macrogg::lcu::spells::{order_spells_for_flash_key, summoner_spell_name, FlashKey};
 use std::sync::{Arc, RwLock};
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -223,7 +224,10 @@ impl eframe::App for MacroGgApp {
                                 .checkbox(&mut settings.auto_import_runes, "Auto Runas")
                                 .changed();
                             settings_changed |= ui
-                                .checkbox(&mut settings.auto_import_build, "Auto Build (Item Set)")
+                                .checkbox(&mut settings.auto_import_build, "Auto Build")
+                                .changed();
+                            settings_changed |= ui
+                                .checkbox(&mut settings.auto_import_spells, "Auto Spells")
                                 .changed();
                             settings_changed |= ui
                                 .checkbox(&mut settings.import_on_hover, "Al preseleccionar")
@@ -232,9 +236,18 @@ impl eframe::App for MacroGgApp {
                                 )
                                 .changed();
 
+                            ui.separator();
+                            ui.label(RichText::new("Flash:").size(12.0));
+                            settings_changed |= ui
+                                .selectable_value(&mut settings.flash_key, FlashKey::D, "D")
+                                .changed();
+                            settings_changed |= ui
+                                .selectable_value(&mut settings.flash_key, FlashKey::F, "F")
+                                .changed();
+
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 if ui
-                                    .small_button("Recargar builds.json")
+                                    .small_button("Recargar builds")
                                     .on_hover_text("Recarga overrides desde data/builds.json")
                                     .clicked()
                                 {
@@ -330,10 +343,23 @@ impl eframe::App for MacroGgApp {
                                             let _ = self.tx.send(WorkerCommand::ImportAllNow);
                                         }
 
+                                        let btn_spells = ui
+                                            .add_enabled(
+                                                lcu_connected && in_champ_select,
+                                                egui::Button::new("Spells")
+                                                    .min_size(Vec2::new(54.0, 28.0)),
+                                            )
+                                            .on_disabled_hover_text(
+                                                "Disponible al estar en Champ Select",
+                                            );
+                                        if btn_spells.clicked() {
+                                            let _ = self.tx.send(WorkerCommand::ImportSpellsNow);
+                                        }
+
                                         let btn_build = ui.add_enabled(
                                             lcu_connected,
                                             egui::Button::new("Build")
-                                                .min_size(Vec2::new(56.0, 28.0)),
+                                                .min_size(Vec2::new(52.0, 28.0)),
                                         );
                                         if btn_build.clicked() {
                                             let _ = self.tx.send(WorkerCommand::ImportBuildNow);
@@ -342,7 +368,7 @@ impl eframe::App for MacroGgApp {
                                         let btn_runes = ui.add_enabled(
                                             lcu_connected,
                                             egui::Button::new("Runas")
-                                                .min_size(Vec2::new(56.0, 28.0)),
+                                                .min_size(Vec2::new(54.0, 28.0)),
                                         );
                                         if btn_runes.clicked() {
                                             let _ = self.tx.send(WorkerCommand::ImportRunesNow);
@@ -398,8 +424,40 @@ impl eframe::App for MacroGgApp {
                                     );
                                 });
 
-                                // RIGHT: Runes
-                                card_frame(&mut cols[1], "RUNAS RECOMENDADAS", |ui| {
+                                // RIGHT: Runes & Summoner Spells
+                                card_frame(&mut cols[1], "RUNAS Y HECHIZOS", |ui| {
+                                    let (d_spell, f_spell) = order_spells_for_flash_key(
+                                        rec.summoner_spells,
+                                        settings.flash_key,
+                                    );
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(
+                                            RichText::new("Hechizos:")
+                                                .strong()
+                                                .size(12.0)
+                                                .color(Color32::from_rgb(165, 175, 192)),
+                                        );
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "[D] {}",
+                                                summoner_spell_name(d_spell)
+                                            ))
+                                            .strong()
+                                            .size(12.5)
+                                            .color(Color32::from_rgb(245, 210, 110)),
+                                        );
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "[F] {}",
+                                                summoner_spell_name(f_spell)
+                                            ))
+                                            .strong()
+                                            .size(12.5)
+                                            .color(Color32::from_rgb(130, 200, 255)),
+                                        );
+                                    });
+                                    ui.add_space(6.0);
+
                                     let p_style =
                                         GameCatalog::style_name(rec.runes.primary_style_id);
                                     ui.label(

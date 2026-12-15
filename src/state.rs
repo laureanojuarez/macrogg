@@ -1,5 +1,5 @@
 use macrogg::ddragon::GameCatalog;
-use macrogg::engine::types::{BuildRecommendation, Role};
+use macrogg::engine::types::{BuildRecommendation, DraftCoachReport, Role};
 use macrogg::lcu::spells::FlashKey;
 use macrogg::lcu::SummonerProfile;
 use serde::{Deserialize, Serialize};
@@ -15,8 +15,11 @@ pub struct AppSettings {
     pub auto_import_runes: bool,
     pub auto_import_build: bool,
     pub auto_import_spells: bool,
+    pub wait_for_full_draft: bool,
     pub import_on_hover: bool,
     pub flash_key: FlashKey,
+    pub favorite_champions: Vec<String>,
+    pub only_favorite_pool: bool,
 }
 
 impl Default for AppSettings {
@@ -25,8 +28,11 @@ impl Default for AppSettings {
             auto_import_runes: true,
             auto_import_build: true,
             auto_import_spells: true,
+            wait_for_full_draft: true,
             import_on_hover: true,
             flash_key: FlashKey::F,
+            favorite_champions: Vec::new(),
+            only_favorite_pool: false,
         }
     }
 }
@@ -67,6 +73,14 @@ pub enum WorkerCommand {
     ImportSpellsNow,
     ImportAllNow,
     SelectManualChampion { champ_id: i64, role: Role },
+    SetRole(Role),
+    ToggleFavoriteChampion(String),
+    SimulateDraft {
+        ally_keys: Vec<String>,
+        enemy_keys: Vec<String>,
+        label: String,
+    },
+    ClearSimulatedDraft,
     UpdateSettings(AppSettings),
     ReloadExternalBuilds,
 }
@@ -83,8 +97,14 @@ pub struct AppState {
     pub settings: AppSettings,
     pub active_champ_id: Option<i64>,
     pub active_role: Role,
+    pub ally_champs: Vec<i64>,
     pub enemy_champs: Vec<i64>,
+    pub banned_champs: Vec<i64>,
+    pub draft_complete: bool,
+    pub draft_total_picks: usize,
+    pub draft_expected_picks: usize,
     pub recommendation: Option<BuildRecommendation>,
+    pub draft_coach: Option<DraftCoachReport>,
     pub status_line: String,
     pub status_is_error: bool,
     pub logs: VecDeque<String>,
@@ -103,8 +123,14 @@ impl Default for AppState {
             settings: AppSettings::load(),
             active_champ_id: None,
             active_role: Role::Mid,
+            ally_champs: Vec::new(),
             enemy_champs: Vec::new(),
+            banned_champs: Vec::new(),
+            draft_complete: false,
+            draft_total_picks: 0,
+            draft_expected_picks: 10,
             recommendation: None,
+            draft_coach: None,
             status_line: "Esperando cliente de League of Legends...".to_string(),
             status_is_error: false,
             logs: VecDeque::with_capacity(MAX_LOGS),

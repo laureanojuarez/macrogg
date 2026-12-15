@@ -103,8 +103,9 @@ async fn run_background_worker(
     }
 
     let mut lcu_client: Option<LcuClient> = None;
-    let mut last_imported_signature: Option<(i64, Role, Vec<i64>)> = None;
-    let mut last_seen_cs_signature: Option<(i64, Role, Vec<i64>, bool)> = None;
+    let mut last_imported_signature: Option<(i64, Role, Vec<i64>, Vec<i64>)> = None;
+    let mut last_seen_cs_signature: Option<(i64, Role, Vec<i64>, Vec<i64>, Vec<i64>, bool, bool)> =
+        None;
 
     let mut tick = tokio::time::interval(Duration::from_millis(750));
     let mut poll_counter: u8 = 0;
@@ -116,6 +117,8 @@ async fn run_background_worker(
                     WorkerCommand::UpdateSettings(new_settings) => {
                         new_settings.save();
                         state.write().unwrap().settings = new_settings;
+                        recompute_current(&state, &engine);
+                        egui_ctx.request_repaint();
                     }
                     WorkerCommand::ReloadExternalBuilds => {
                         engine.reload_external();
@@ -123,16 +126,89 @@ async fn run_background_worker(
                         state.write().unwrap().push_log("Archivo builds.json recargado.", false);
                         egui_ctx.request_repaint();
                     }
+                    WorkerCommand::SetRole(role) => {
+                        state.write().unwrap().active_role = role;
+                        recompute_current(&state, &engine);
+                        egui_ctx.request_repaint();
+                    }
+                    WorkerCommand::ToggleFavoriteChampion(champ_key) => {
+                        {
+                            let mut s = state.write().unwrap();
+                            let lower = champ_key.to_ascii_lowercase();
+                            if let Some(pos) = s
+                                .settings
+                                .favorite_champions
+                                .iter()
+                                .position(|k| k.eq_ignore_ascii_case(&lower))
+                            {
+                                s.settings.favorite_champions.remove(pos);
+                            } else {
+                                s.settings.favorite_champions.push(champ_key);
+                            }
+                            s.settings.save();
+                        }
+                        recompute_current(&state, &engine);
+                        egui_ctx.request_repaint();
+                    }
                     WorkerCommand::SelectManualChampion { champ_id, role } => {
                         {
                             let mut s = state.write().unwrap();
                             s.active_champ_id = Some(champ_id);
                             s.active_role = role;
-                            let rec = engine.recommend(&s.catalog, champ_id, role, &s.enemy_champs);
-                            let name = rec.champion_name.clone();
-                            s.recommendation = Some(rec);
-                            s.push_log(format!("Mostrando build de {} ({})", name, role.label()), false);
                         }
+                        recompute_current(&state, &engine);
+                        {
+                            let mut s = state.write().unwrap();
+                            if let Some(name) = s.recommendation.as_ref().map(|r| r.champion_name.clone()) {
+                                s.push_log(format!("Mostrando build de {} ({})", name, role.label()), false);
+                            }
+                        }
+                        egui_ctx.request_repaint();
+                    }
+                    WorkerCommand::SimulateDraft {
+                        ally_keys,
+                        enemy_keys,
+                        label,
+                    } => {
+                        {
+                            let mut s = state.write().unwrap();
+                            let resolve_ids = |keys: &[String]| -> Vec<i64> {
+                                keys.iter()
+                                    .filter_map(|k| {
+                                        s.catalog
+                                            .champions
+                                            .values()
+                                            .find(|c| c.key_name.eq_ignore_ascii_case(k))
+                                            .map(|c| c.id)
+                                    })
+                                    .collect()
+                            };
+                            let allies = resolve_ids(&ally_keys);
+                            let enemies = resolve_ids(&enemy_keys);
+                            let total = 1 + allies.len() + enemies.len();
+                            s.ally_champs = allies;
+                            s.enemy_champs = enemies;
+                            s.banned_champs.clear();
+                            s.draft_complete = true;
+                            s.draft_total_picks = total;
+                            s.draft_expected_picks = 10;
+                            s.push_log(format!("Draft simulado: {}", label), false);
+                        }
+                        recompute_current(&state, &engine);
+                        egui_ctx.request_repaint();
+                    }
+                    WorkerCommand::ClearSimulatedDraft => {
+                        {
+                            let mut s = state.write().unwrap();
+                            s.ally_champs.clear();
+                            s.enemy_champs.clear();
+                            s.banned_champs.clear();
+                            s.draft_complete = false;
+                            s.draft_total_picks = 0;
+                            s.draft_coach = None;
+                            s.push_log("Simulación de draft limpiada.", false);
+                        }
+                        recompute_current(&state, &engine);
                         egui_ctx.request_repaint();
                     }
                     WorkerCommand::ImportRunesNow => {
@@ -253,40 +329,96 @@ async fn run_background_worker(
                             }
                         }
 
-                        if cs.champion_id != 0 {
-                            let role = Role::from_lcu_position(&cs.assigned_position).unwrap_or_else(|| {
-                                let s = state.read().unwrap();
+                        let role = Role::from_lcu_position(&cs.assigned_position).unwrap_or_else(|| {
+                            let s = state.read().unwrap();
+                            if cs.champion_id != 0 {
                                 s.catalog
                                     .champion_by_id(cs.champion_id)
                                     .map(RecommendationEngine::infer_default_role)
-                                    .unwrap_or(Role::Mid)
-                            });
+                                    .unwrap_or(s.active_role)
+                            } else {
+                                s.active_role
+                            }
+                        });
 
-                            let mut sorted_enemies = cs.enemy_champions.clone();
-                            sorted_enemies.sort_unstable();
+                        let mut sorted_allies = cs.ally_champions.clone();
+                        sorted_allies.sort_unstable();
+                        let mut sorted_enemies = cs.enemy_champions.clone();
+                        sorted_enemies.sort_unstable();
+                        let sorted_bans = cs.banned_champions.clone();
 
-                            let cs_sig = (cs.champion_id, role, sorted_enemies.clone(), cs.is_locked_in);
-                            if last_seen_cs_signature.as_ref() != Some(&cs_sig) {
-                                last_seen_cs_signature = Some(cs_sig);
-                                state_dirty = true;
+                        let cs_sig = (
+                            cs.champion_id,
+                            role,
+                            sorted_allies.clone(),
+                            sorted_enemies.clone(),
+                            sorted_bans.clone(),
+                            cs.is_locked_in,
+                            cs.is_draft_complete,
+                        );
+                        if last_seen_cs_signature.as_ref() != Some(&cs_sig) {
+                            last_seen_cs_signature = Some(cs_sig);
+                            state_dirty = true;
 
-                                let (auto_runes, auto_build, auto_spells, on_hover) = {
-                                    let mut s = state.write().unwrap();
+                            let (auto_runes, auto_build, auto_spells, wait_full, on_hover) = {
+                                let mut s = state.write().unwrap();
+                                s.active_role = role;
+                                s.ally_champs = sorted_allies.clone();
+                                s.enemy_champs = sorted_enemies.clone();
+                                s.banned_champs = sorted_bans.clone();
+                                s.draft_complete = cs.is_draft_complete;
+                                s.draft_total_picks = cs.total_picked;
+                                s.draft_expected_picks = cs.expected_total;
+
+                                // Always compute Top 5 Counter & Comp-Fit picks for the player's role!
+                                let coach = engine.recommend_draft_picks(
+                                    &s.catalog,
+                                    role,
+                                    &sorted_allies,
+                                    &sorted_enemies,
+                                    &sorted_bans,
+                                    &s.settings.favorite_champions,
+                                    s.settings.only_favorite_pool,
+                                );
+                                s.draft_coach = Some(coach);
+
+                                if cs.champion_id != 0 {
                                     s.active_champ_id = Some(cs.champion_id);
-                                    s.active_role = role;
-                                    s.enemy_champs = sorted_enemies.clone();
-                                    let rec = engine.recommend(&s.catalog, cs.champion_id, role, &sorted_enemies);
+                                    let rec = engine.recommend(
+                                        &s.catalog,
+                                        cs.champion_id,
+                                        role,
+                                        &sorted_allies,
+                                        &sorted_enemies,
+                                        cs.is_draft_complete,
+                                        cs.total_picked,
+                                        cs.expected_total,
+                                    );
                                     s.recommendation = Some(rec);
-                                    (
-                                        s.settings.auto_import_runes,
-                                        s.settings.auto_import_build,
-                                        s.settings.auto_import_spells,
-                                        s.settings.import_on_hover,
-                                    )
+                                }
+                                (
+                                    s.settings.auto_import_runes,
+                                    s.settings.auto_import_build,
+                                    s.settings.auto_import_spells,
+                                    s.settings.wait_for_full_draft,
+                                    s.settings.import_on_hover,
+                                )
+                            };
+
+                            if cs.champion_id != 0 {
+                                let import_sig = (
+                                    cs.champion_id,
+                                    role,
+                                    sorted_allies,
+                                    sorted_enemies,
+                                );
+                                let ready_to_import = if wait_full {
+                                    cs.is_draft_complete
+                                } else {
+                                    cs.is_locked_in || on_hover
                                 };
 
-                                let import_sig = (cs.champion_id, role, sorted_enemies);
-                                let should_auto_import = (cs.is_locked_in || on_hover)
+                                let should_auto_import = ready_to_import
                                     && (auto_runes || auto_build || auto_spells)
                                     && last_imported_signature.as_ref() != Some(&import_sig);
 
@@ -300,6 +432,17 @@ async fn run_background_worker(
                                         auto_spells,
                                     )
                                     .await;
+                                } else if wait_full
+                                    && !cs.is_draft_complete
+                                    && (auto_runes || auto_build || auto_spells)
+                                {
+                                    state.write().unwrap().push_log(
+                                        format!(
+                                            "Esperando draft completo ({}/{}) para optimizar runas y build...",
+                                            cs.total_picked, cs.expected_total
+                                        ),
+                                        false,
+                                    );
                                 }
                             }
                         }
@@ -315,7 +458,12 @@ async fn run_background_worker(
                             let mut s = state.write().unwrap();
                             if s.in_champ_select {
                                 s.in_champ_select = false;
+                                s.ally_champs.clear();
                                 s.enemy_champs.clear();
+                                s.banned_champs.clear();
+                                s.draft_complete = false;
+                                s.draft_total_picks = 0;
+                                s.draft_coach = None;
                                 changed = true;
                             }
                         }
@@ -351,10 +499,31 @@ async fn run_background_worker(
 
 fn recompute_current(state: &Arc<RwLock<AppState>>, engine: &RecommendationEngine) {
     let mut s = state.write().unwrap();
+    let role = s.active_role;
+    let allies = s.ally_champs.clone();
+    let enemies = s.enemy_champs.clone();
+    let bans = s.banned_champs.clone();
+    let complete = s.draft_complete;
+    let total = s.draft_total_picks;
+    let expected = s.draft_expected_picks;
+
+    if s.in_champ_select || !enemies.is_empty() || !allies.is_empty() {
+        let coach = engine.recommend_draft_picks(
+            &s.catalog,
+            role,
+            &allies,
+            &enemies,
+            &bans,
+            &s.settings.favorite_champions,
+            s.settings.only_favorite_pool,
+        );
+        s.draft_coach = Some(coach);
+    }
+
     if let Some(cid) = s.active_champ_id {
-        let role = s.active_role;
-        let enemies = s.enemy_champs.clone();
-        s.recommendation = Some(engine.recommend(&s.catalog, cid, role, &enemies));
+        s.recommendation = Some(engine.recommend(
+            &s.catalog, cid, role, &allies, &enemies, complete, total, expected,
+        ));
     }
 }
 

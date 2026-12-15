@@ -90,6 +90,39 @@ impl RunePageRecommendation {
 }
 
 #[derive(Debug, Clone)]
+pub struct PickRecommendation {
+    pub champion_id: i64,
+    pub champion_key: String,
+    pub champion_name: String,
+    pub score: u8,
+    pub tier: &'static str,
+    pub is_direct_counter: bool,
+    pub in_user_pool: bool,
+    pub meta_winrate: Option<f32>,
+    pub reasons: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct DraftCoachReport {
+    pub role: Role,
+    pub lane_opponent_name: Option<String>,
+    pub lane_opponent_id: Option<i64>,
+    pub picks: Vec<PickRecommendation>,
+}
+
+#[derive(Debug, Clone)]
+pub struct DraftAnalysisSummary {
+    pub lane_opponent_id: Option<i64>,
+    pub lane_opponent_name: Option<String>,
+    pub lane_matchup_style: Option<String>,
+    pub ally_summary: Option<String>,
+    pub enemy_summary: String,
+    pub draft_complete: bool,
+    pub total_picks: usize,
+    pub expected_picks: usize,
+}
+
+#[derive(Debug, Clone)]
 pub struct BuildRecommendation {
     pub champion_id: i64,
     pub champion_key: String,
@@ -105,7 +138,7 @@ pub struct BuildRecommendation {
     pub core: Vec<ItemEntry>,
     pub situational: Vec<ItemEntry>,
     pub adaptations: Vec<String>,
-    pub enemy_profile_summary: Option<String>,
+    pub draft_summary: Option<DraftAnalysisSummary>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

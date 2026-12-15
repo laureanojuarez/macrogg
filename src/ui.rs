@@ -2,7 +2,7 @@ use crate::icons::IconCache;
 use crate::state::{AppSettings, AppState, WorkerCommand};
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2, ViewportCommand};
 use macrogg::ddragon::GameCatalog;
-use macrogg::engine::types::{ItemEntry, Role};
+use macrogg::engine::types::{DraftCoachReport, ItemEntry, Role};
 use macrogg::lcu::format_gameflow_phase;
 use macrogg::lcu::spells::{order_spells_for_flash_key, summoner_spell_name, FlashKey};
 use std::sync::{Arc, RwLock};
@@ -28,6 +28,7 @@ pub struct MacroGgApp {
     selected_role: Role,
     always_on_top: bool,
     show_logs: bool,
+    show_simulator: bool,
 }
 
 impl MacroGgApp {
@@ -46,6 +47,7 @@ impl MacroGgApp {
             selected_role: Role::Mid,
             always_on_top: false,
             show_logs: false,
+            show_simulator: false,
         }
     }
 }
@@ -78,7 +80,10 @@ impl eframe::App for MacroGgApp {
             catalog,
             catalog_status,
             mut settings,
+            ally_champs,
+            enemy_champs,
             recommendation,
+            draft_coach,
             status_line,
             status_is_error,
             logs,
@@ -92,7 +97,10 @@ impl eframe::App for MacroGgApp {
                 guard.catalog.clone(),
                 guard.catalog_status.clone(),
                 guard.settings.clone(),
+                guard.ally_champs.clone(),
+                guard.enemy_champs.clone(),
                 guard.recommendation.clone(),
+                guard.draft_coach.clone(),
                 guard.status_line.clone(),
                 guard.status_is_error,
                 guard.logs.clone(),
@@ -102,6 +110,10 @@ impl eframe::App for MacroGgApp {
         if let Some(ref rec) = recommendation {
             if in_champ_select {
                 self.selected_role = rec.role;
+            }
+        } else if let Some(ref coach) = draft_coach {
+            if in_champ_select {
+                self.selected_role = coach.role;
             }
         }
 
@@ -239,11 +251,19 @@ impl eframe::App for MacroGgApp {
                                 .checkbox(&mut settings.auto_import_spells, "Auto Spells")
                                 .changed();
                             settings_changed |= ui
-                                .checkbox(&mut settings.import_on_hover, "Al preseleccionar")
+                                .checkbox(&mut settings.wait_for_full_draft, "Esperar 10 picks")
                                 .on_hover_text(
-                                    "Si está desactivado, importa recién cuando fijás el campeón",
+                                    "Estilo iTero: espera a que ambos equipos elijan los 10 campeones para optimizar e importar runas, build y spells según el matchup completo",
                                 )
                                 .changed();
+                            if !settings.wait_for_full_draft {
+                                settings_changed |= ui
+                                    .checkbox(&mut settings.import_on_hover, "Al preseleccionar")
+                                    .on_hover_text(
+                                        "Si está desactivado, importa recién cuando fijás el campeón",
+                                    )
+                                    .changed();
+                            }
 
                             ui.separator();
                             ui.label(RichText::new("Flash:").size(12.0).color(TEXT_MUTED));
@@ -269,7 +289,7 @@ impl eframe::App for MacroGgApp {
                 if settings_changed {
                     let _ = self
                         .tx
-                        .send(WorkerCommand::UpdateSettings(AppSettings { ..settings }));
+                        .send(WorkerCommand::UpdateSettings(settings.clone()));
                 }
 
                 ui.add_space(9.0);
@@ -279,11 +299,29 @@ impl eframe::App for MacroGgApp {
 
                 ui.add_space(11.0);
 
-                // 3. Active Champion Recommendation
-                if let Some(ref rec) = recommendation {
+                // 3. Main Scrollable Content: Draft Coach (Top Picks) + Active Build/Runes
+                if draft_coach.is_some() || recommendation.is_some() {
                     egui::ScrollArea::vertical()
                         .auto_shrink([false, false])
                         .show(ui, |ui| {
+                            // Draft Coach Card (shows which champion to pick vs lane & enemy/ally comps!)
+                            if let Some(ref coach) = draft_coach {
+                                if !coach.picks.is_empty() {
+                                    self.render_draft_coach_card(
+                                        ui,
+                                        ctx,
+                                        coach,
+                                        &catalog,
+                                        &mut settings,
+                                    );
+                                    ui.add_space(10.0);
+                                }
+                            }
+
+                            let Some(ref rec) = recommendation else {
+                                return;
+                            };
+
                             // Champion Hero Card
                             egui::Frame::NONE
                                 .fill(BG_CARD)
@@ -323,6 +361,23 @@ impl eframe::App for MacroGgApp {
                                                     Color32::from_rgb(26, 54, 92),
                                                     ACCENT_CYAN,
                                                 );
+                                                let is_fav = settings
+                                                    .favorite_champions
+                                                    .iter()
+                                                    .any(|k| k.eq_ignore_ascii_case(&rec.champion_key));
+                                                if ui
+                                                    .small_button(if is_fav { "★ En tu pool" } else { "☆ Favorito" })
+                                                    .on_hover_text(
+                                                        "Agrega o quita este campeón de tu Champion Pool",
+                                                    )
+                                                    .clicked()
+                                                {
+                                                    let _ = self.tx.send(
+                                                        WorkerCommand::ToggleFavoriteChampion(
+                                                            rec.champion_key.clone(),
+                                                        ),
+                                                    );
+                                                }
                                                 if ui
                                                     .small_button("OneTricks ↗")
                                                     .on_hover_text(
@@ -418,29 +473,136 @@ impl eframe::App for MacroGgApp {
                                     });
                                 });
 
-                            // Enemy Adaptation Banner
-                            if rec.enemy_profile_summary.is_some() || !rec.adaptations.is_empty() {
+                            // Full 5v5 Draft & Matchup Analysis Card
+                            if let Some(ref draft) = rec.draft_summary {
                                 ui.add_space(8.0);
+                                let border_color = if draft.draft_complete {
+                                    Color32::from_rgb(65, 165, 110)
+                                } else {
+                                    Color32::from_rgb(205, 160, 65)
+                                };
                                 egui::Frame::NONE
-                                    .fill(Color32::from_rgb(24, 34, 52))
-                                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(65, 120, 195)))
+                                    .fill(Color32::from_rgb(21, 30, 46))
+                                    .stroke(Stroke::new(1.0_f32, border_color))
                                     .corner_radius(CornerRadius::same(8))
                                     .inner_margin(egui::Margin::same(10))
                                     .show(ui, |ui| {
-                                        if let Some(ref summary) = rec.enemy_profile_summary {
+                                        // Row 1: Draft status + Direct Lane Matchup badge
+                                        ui.horizontal_wrapped(|ui| {
+                                            if draft.draft_complete {
+                                                pill_badge(
+                                                    ui,
+                                                    &format!(
+                                                        "✓ Draft {}/{} · Optimizado",
+                                                        draft.total_picks, draft.expected_picks
+                                                    ),
+                                                    Color32::from_rgb(22, 62, 42),
+                                                    ACCENT_GREEN,
+                                                );
+                                            } else {
+                                                pill_badge(
+                                                    ui,
+                                                    &format!(
+                                                        "⏳ Esperando picks ({}/{})",
+                                                        draft.total_picks, draft.expected_picks
+                                                    ),
+                                                    Color32::from_rgb(66, 52, 22),
+                                                    ACCENT_GOLD,
+                                                );
+                                            }
+
+                                            if let Some(ref opp_name) = draft.lane_opponent_name {
+                                                let style_str = draft
+                                                    .lane_matchup_style
+                                                    .as_deref()
+                                                    .unwrap_or("Matchup");
+                                                pill_badge(
+                                                    ui,
+                                                    &format!("VS {} · {}", opp_name, style_str),
+                                                    Color32::from_rgb(62, 28, 36),
+                                                    Color32::from_rgb(255, 155, 155),
+                                                );
+                                            }
+                                        });
+
+                                        // Row 2: Compact 5v5 champion portrait strip
+                                        if !ally_champs.is_empty() || !enemy_champs.is_empty() {
+                                            ui.add_space(6.0);
+                                            ui.horizontal_wrapped(|ui| {
+                                                ui.label(
+                                                    RichText::new("Aliados:")
+                                                        .size(11.0)
+                                                        .color(ACCENT_CYAN),
+                                                );
+                                                self.render_mini_champ(
+                                                    ui,
+                                                    ctx,
+                                                    &catalog,
+                                                    rec.champion_id,
+                                                    ACCENT_CYAN,
+                                                );
+                                                for &aid in &ally_champs {
+                                                    self.render_mini_champ(
+                                                        ui,
+                                                        ctx,
+                                                        &catalog,
+                                                        aid,
+                                                        BORDER_SUBTLE,
+                                                    );
+                                                }
+
+                                                ui.add_space(8.0);
+                                                ui.label(
+                                                    RichText::new("VS")
+                                                        .strong()
+                                                        .size(11.5)
+                                                        .color(ACCENT_GOLD),
+                                                );
+                                                ui.add_space(4.0);
+
+                                                for &eid in &enemy_champs {
+                                                    let is_lane_opp =
+                                                        draft.lane_opponent_id == Some(eid);
+                                                    let bcol = if is_lane_opp {
+                                                        Color32::from_rgb(240, 105, 105)
+                                                    } else {
+                                                        BORDER_SUBTLE
+                                                    };
+                                                    self.render_mini_champ(
+                                                        ui, ctx, &catalog, eid, bcol,
+                                                    );
+                                                }
+                                            });
+                                        }
+
+                                        // Row 3: Team summaries & concrete rune/item adaptations
+                                        ui.add_space(5.0);
+                                        if let Some(ref ally_sum) = draft.ally_summary {
                                             ui.label(
-                                                RichText::new(summary)
-                                                    .strong()
-                                                    .size(12.0)
-                                                    .color(ACCENT_CYAN),
+                                                RichText::new(format!(
+                                                    "{}   |   {}",
+                                                    ally_sum, draft.enemy_summary
+                                                ))
+                                                .size(11.5)
+                                                .color(TEXT_MUTED),
+                                            );
+                                        } else {
+                                            ui.label(
+                                                RichText::new(&draft.enemy_summary)
+                                                    .size(11.5)
+                                                    .color(TEXT_MUTED),
                                             );
                                         }
-                                        for note in &rec.adaptations {
-                                            ui.label(
-                                                RichText::new(format!("• {}", note))
-                                                    .size(12.0)
-                                                    .color(Color32::from_rgb(230, 236, 246)),
-                                            );
+
+                                        if !rec.adaptations.is_empty() {
+                                            ui.add_space(4.0);
+                                            for note in &rec.adaptations {
+                                                ui.label(
+                                                    RichText::new(format!("• {}", note))
+                                                        .size(12.0)
+                                                        .color(Color32::from_rgb(232, 238, 248)),
+                                                );
+                                            }
                                         }
                                     });
                             }
@@ -774,6 +936,177 @@ impl eframe::App for MacroGgApp {
 }
 
 impl MacroGgApp {
+    fn render_draft_coach_card(
+        &mut self,
+        ui: &mut egui::Ui,
+        ctx: &egui::Context,
+        coach: &DraftCoachReport,
+        catalog: &GameCatalog,
+        settings: &mut AppSettings,
+    ) {
+        egui::Frame::NONE
+            .fill(BG_CARD)
+            .stroke(Stroke::new(1.0_f32, ACCENT_GOLD))
+            .corner_radius(CornerRadius::same(10))
+            .inner_margin(egui::Margin::same(12))
+            .show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(
+                        RichText::new(format!(
+                            "COACH DE DRAFT · MEJORES PICKS PARA {}",
+                            coach.role.label().to_uppercase()
+                        ))
+                        .strong()
+                        .size(12.0)
+                        .color(ACCENT_GOLD),
+                    );
+                    if let Some(ref opp) = coach.lane_opponent_name {
+                        pill_badge(
+                            ui,
+                            &format!("Counter vs {}", opp),
+                            Color32::from_rgb(64, 28, 36),
+                            Color32::from_rgb(255, 155, 155),
+                        );
+                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let mut only_fav = settings.only_favorite_pool;
+                        let fav_count = settings.favorite_champions.len();
+                        let cb = ui
+                            .add_enabled(
+                                fav_count > 0,
+                                egui::Checkbox::new(
+                                    &mut only_fav,
+                                    format!("★ Solo mi pool ({})", fav_count),
+                                ),
+                            )
+                            .on_disabled_hover_text(
+                                "Marcá campeones con ☆ para armar tu Champion Pool",
+                            );
+                        if cb.changed() {
+                            settings.only_favorite_pool = only_fav;
+                            let _ = self
+                                .tx
+                                .send(WorkerCommand::UpdateSettings(settings.clone()));
+                        }
+                    });
+                });
+
+                ui.add_space(6.0);
+
+                for (idx, pick) in coach.picks.iter().enumerate() {
+                    if idx > 0 {
+                        ui.add_space(4.0);
+                    }
+                    egui::Frame::NONE
+                        .fill(BG_SLOT)
+                        .stroke(Stroke::new(
+                            1.0_f32,
+                            if pick.is_direct_counter {
+                                Color32::from_rgb(80, 145, 105)
+                            } else {
+                                BORDER_SUBTLE
+                            },
+                        ))
+                        .corner_radius(CornerRadius::same(7))
+                        .inner_margin(egui::Margin::symmetric(8, 6))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                let key = format!("champ_{}_{}", catalog.patch, pick.champion_key);
+                                let tex = self.icons.get_or_load(
+                                    ctx,
+                                    &key,
+                                    catalog.champion_icon_url(&pick.champion_key),
+                                );
+                                let border = if pick.tier == "S+" {
+                                    ACCENT_GOLD
+                                } else if pick.is_direct_counter {
+                                    ACCENT_GREEN
+                                } else {
+                                    BORDER_SUBTLE
+                                };
+                                render_icon_box(ui, tex, 34.0, border, &pick.champion_name);
+
+                                ui.vertical(|ui| {
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "#{}. {}",
+                                                idx + 1,
+                                                pick.champion_name
+                                            ))
+                                            .strong()
+                                            .size(13.5)
+                                            .color(Color32::WHITE),
+                                        );
+
+                                        let (t_bg, t_fg) = match pick.tier {
+                                            "S+" => (Color32::from_rgb(72, 56, 20), ACCENT_GOLD),
+                                            "S" => (Color32::from_rgb(22, 62, 42), ACCENT_GREEN),
+                                            _ => (Color32::from_rgb(24, 48, 78), ACCENT_CYAN),
+                                        };
+                                        pill_badge(
+                                            ui,
+                                            &format!("{} · {}", pick.tier, pick.score),
+                                            t_bg,
+                                            t_fg,
+                                        );
+
+                                        if pick.is_direct_counter {
+                                            pill_badge(
+                                                ui,
+                                                "COUNTER",
+                                                Color32::from_rgb(24, 66, 46),
+                                                ACCENT_GREEN,
+                                            );
+                                        }
+                                        if let Some(wr) = pick.meta_winrate {
+                                            ui.label(
+                                                RichText::new(format!("{:.1}% WR", wr))
+                                                    .size(11.0)
+                                                    .color(TEXT_MUTED),
+                                            );
+                                        }
+                                    });
+
+                                    ui.label(
+                                        RichText::new(pick.reasons.join("  ·  "))
+                                            .size(11.5)
+                                            .color(Color32::from_rgb(206, 216, 232)),
+                                    );
+                                });
+
+                                ui.with_layout(
+                                    egui::Layout::right_to_left(egui::Align::Center),
+                                    |ui| {
+                                        if ui.small_button("Ver build").clicked() {
+                                            let _ = self.tx.send(
+                                                WorkerCommand::SelectManualChampion {
+                                                    champ_id: pick.champion_id,
+                                                    role: coach.role,
+                                                },
+                                            );
+                                        }
+                                        let star = if pick.in_user_pool { "★" } else { "☆" };
+                                        if ui
+                                            .small_button(star)
+                                            .on_hover_text("Agregar/quitar de tu Champion Pool")
+                                            .clicked()
+                                        {
+                                            let _ = self.tx.send(
+                                                WorkerCommand::ToggleFavoriteChampion(
+                                                    pick.champion_key.clone(),
+                                                ),
+                                            );
+                                        }
+                                    },
+                                );
+                            });
+                        });
+                }
+            });
+    }
+
     fn render_item_tile(
         &mut self,
         ui: &mut egui::Ui,
@@ -846,34 +1179,57 @@ impl MacroGgApp {
             });
     }
 
+    fn render_mini_champ(
+        &mut self,
+        ui: &mut egui::Ui,
+        ctx: &egui::Context,
+        catalog: &GameCatalog,
+        champ_id: i64,
+        border: Color32,
+    ) {
+        if let Some(c) = catalog.champion_by_id(champ_id) {
+            let key = format!("champ_{}_{}", catalog.patch, c.key_name);
+            let tex = self
+                .icons
+                .get_or_load(ctx, &key, catalog.champion_icon_url(&c.key_name));
+            render_icon_box(ui, tex, 24.0, border, &c.name);
+        }
+    }
+
     fn render_champion_search(&mut self, ui: &mut egui::Ui, catalog: &GameCatalog) {
         ui.horizontal(|ui| {
             ui.label(RichText::new("Buscar:").size(12.5).color(TEXT_MUTED));
             let edit = ui.add(
                 egui::TextEdit::singleline(&mut self.search_query)
-                    .hint_text("Ej: Zed, Ahri, Jinx...")
-                    .desired_width(185.0),
+                    .hint_text("Ej: Briar, Zed, Darius...")
+                    .desired_width(170.0),
             );
 
             egui::ComboBox::from_id_salt("role_selector")
                 .selected_text(self.selected_role.label())
-                .width(85.0)
+                .width(82.0)
                 .show_ui(ui, |ui| {
                     for role in Role::ALL {
                         if ui
                             .selectable_value(&mut self.selected_role, role, role.label())
                             .clicked()
                         {
-                            let current_champ = self.state.read().unwrap().active_champ_id;
-                            if let Some(cid) = current_champ {
-                                let _ = self.tx.send(WorkerCommand::SelectManualChampion {
-                                    champ_id: cid,
-                                    role,
-                                });
-                            }
+                            let _ = self.tx.send(WorkerCommand::SetRole(role));
                         }
                     }
                 });
+
+            if ui
+                .small_button(if self.show_simulator {
+                    "Ocultar 5v5"
+                } else {
+                    "Simular 5v5"
+                })
+                .on_hover_text("Probar el analizador de draft 10 campeones fuera de partida")
+                .clicked()
+            {
+                self.show_simulator = !self.show_simulator;
+            }
 
             if !self.search_query.trim().is_empty() && !catalog.champions_sorted.is_empty() {
                 let q = self.search_query.trim().to_ascii_lowercase();
@@ -912,6 +1268,83 @@ impl MacroGgApp {
                 }
             }
         });
+
+        if self.show_simulator {
+            ui.add_space(6.0);
+            egui::Frame::NONE
+                .fill(BG_CARD)
+                .stroke(Stroke::new(1.0_f32, BORDER_SUBTLE))
+                .corner_radius(CornerRadius::same(6))
+                .inner_margin(egui::Margin::symmetric(10, 6))
+                .show(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            RichText::new("Escenario 5v5:")
+                                .strong()
+                                .size(11.5)
+                                .color(ACCENT_GOLD),
+                        );
+                        if ui.small_button("vs Poke + CC").clicked() {
+                            let _ = self.tx.send(WorkerCommand::SimulateDraft {
+                                ally_keys: vec!["Garen", "LeeSin", "Jinx", "Thresh"]
+                                    .into_iter()
+                                    .map(String::from)
+                                    .collect(),
+                                enemy_keys: vec!["Teemo", "Amumu", "Lux", "Caitlyn", "Morgana"]
+                                    .into_iter()
+                                    .map(String::from)
+                                    .collect(),
+                                label: "vs Poke + CC (Teemo/Amumu/Lux/Caitlyn/Morgana)".to_string(),
+                            });
+                        }
+                        if ui.small_button("vs 3 Tanques + Curación").clicked() {
+                            let _ = self.tx.send(WorkerCommand::SimulateDraft {
+                                ally_keys: vec!["Ornn", "Ahri", "Jinx", "Nautilus"]
+                                    .into_iter()
+                                    .map(String::from)
+                                    .collect(),
+                                enemy_keys: vec!["Aatrox", "Zac", "Sylas", "Samira", "Soraka"]
+                                    .into_iter()
+                                    .map(String::from)
+                                    .collect(),
+                                label: "vs Tanques + Curación (Aatrox/Zac/Sylas/Samira/Soraka)"
+                                    .to_string(),
+                            });
+                        }
+                        if ui.small_button("vs Full AD + Asesino").clicked() {
+                            let _ = self.tx.send(WorkerCommand::SimulateDraft {
+                                ally_keys: vec!["Ornn", "Viego", "Jinx", "Lulu"]
+                                    .into_iter()
+                                    .map(String::from)
+                                    .collect(),
+                                enemy_keys: vec!["Darius", "LeeSin", "Zed", "Caitlyn", "Pyke"]
+                                    .into_iter()
+                                    .map(String::from)
+                                    .collect(),
+                                label: "vs Full AD + Asesino (Darius/LeeSin/Zed/Caitlyn/Pyke)"
+                                    .to_string(),
+                            });
+                        }
+                        if ui.small_button("Aliados Full AD + Escudos").clicked() {
+                            let _ = self.tx.send(WorkerCommand::SimulateDraft {
+                                ally_keys: vec!["Yasuo", "LeeSin", "Jinx", "Pyke"]
+                                    .into_iter()
+                                    .map(String::from)
+                                    .collect(),
+                                enemy_keys: vec!["Shen", "Ivern", "Orianna", "Jinx", "Lulu"]
+                                    .into_iter()
+                                    .map(String::from)
+                                    .collect(),
+                                label: "Aliados Full AD vs Comp de Escudos (Shen/Ivern/Orianna/Lulu)"
+                                    .to_string(),
+                            });
+                        }
+                        if ui.small_button("Limpiar").clicked() {
+                            let _ = self.tx.send(WorkerCommand::ClearSimulatedDraft);
+                        }
+                    });
+                });
+        }
     }
 }
 

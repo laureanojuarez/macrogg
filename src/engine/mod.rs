@@ -1,11 +1,13 @@
+pub mod coach;
+pub mod draft;
 pub mod presets;
 pub mod types;
 
 use crate::ddragon::{ChampionInfo, GameCatalog};
+use crate::engine::draft::{optimize_for_full_draft, DraftContext};
 use crate::engine::presets::{
     builtin_preset, ExternalBuildStore, PresetBuild, DOMINATION, INSPIRATION, PRECISION, RESOLVE,
-    SHARD_ADAPTIVE, SHARD_AH, SHARD_AS, SHARD_HP_FLAT, SHARD_HP_SCALE, SHARD_MS, SHARD_TENACITY,
-    SORCERY,
+    SHARD_ADAPTIVE, SHARD_AH, SHARD_AS, SHARD_HP_FLAT, SHARD_HP_SCALE, SHARD_MS, SORCERY,
 };
 use crate::engine::types::{
     BuildRecommendation, DamageKind, ItemEntry, Role, RunePageRecommendation,
@@ -14,17 +16,6 @@ use crate::lcu::spells::{
     SPELL_BARRIER, SPELL_EXHAUST, SPELL_FLASH, SPELL_GHOST, SPELL_HEAL, SPELL_IGNITE, SPELL_SMITE,
     SPELL_TELEPORT,
 };
-
-const HEAVY_HEALERS: &[&str] = &[
-    "aatrox", "soraka", "warwick", "drmundo", "vladimir", "sylas", "briar", "swain", "zac",
-    "redkayn", "kayn", "yuumi", "fiora", "olaf", "illaoi", "darius", "ww", "sona", "nami",
-];
-
-const HEAVY_CC_CHAMPS: &[&str] = &[
-    "nautilus", "leona", "amumu", "sejuani", "lissandra", "morgana", "lux", "thresh", "alistar",
-    "rell", "maokai", "zac", "ashe", "varus", "twistedfate", "galio", "malzahar", "skarner",
-    "braum", "rakan", "neeko", "veigar", "annie", "pantheon", "vi",
-];
 
 pub struct RecommendationEngine {
     external: ExternalBuildStore,
@@ -56,12 +47,38 @@ impl RecommendationEngine {
         }
     }
 
+    pub fn recommend_draft_picks(
+        &self,
+        catalog: &GameCatalog,
+        role: Role,
+        ally_ids: &[i64],
+        enemy_ids: &[i64],
+        banned_ids: &[i64],
+        favorite_keys: &[String],
+        only_favorites: bool,
+    ) -> types::DraftCoachReport {
+        coach::recommend_picks(
+            catalog,
+            &self.external,
+            role,
+            ally_ids,
+            enemy_ids,
+            banned_ids,
+            favorite_keys,
+            only_favorites,
+        )
+    }
+
     pub fn recommend(
         &self,
         catalog: &GameCatalog,
         champ_id: i64,
         role: Role,
+        ally_champ_ids: &[i64],
         enemy_champ_ids: &[i64],
+        draft_complete: bool,
+        total_picks: usize,
+        expected_picks: usize,
     ) -> BuildRecommendation {
         let champ = catalog.champion_by_id(champ_id);
         let champ_name = champ
@@ -144,7 +161,7 @@ impl RecommendationEngine {
             )
         };
 
-        let summoner_spells = resolve_summoner_spells(&champ_key, champ, role, external_spells);
+        let mut summoner_spells = resolve_summoner_spells(&champ_key, champ, role, external_spells);
 
         // 2. Role-aware starter items
         let starters = if let Some(custom) = custom_starters {
@@ -157,120 +174,31 @@ impl RecommendationEngine {
             starters_for_role(role, damage_kind, catalog)
         };
 
-        // 3. Comp-aware dynamic adaptation against enemy picks in Champ Select
+        // 3. Full 10-champion Matchup & Team-Comp Optimization
         let mut adaptations = Vec::new();
         let mut boots_list: Vec<ItemEntry> = Vec::new();
-        let enemy_profile_summary = if !enemy_champ_ids.is_empty() {
-            let profile = analyze_enemies(catalog, enemy_champ_ids);
-
-            // Boots adaptation
-            if profile.heavy_cc >= 2 || profile.ap_threats >= 3 {
-                if default_boots != 3111 {
-                    adaptations.push(format!(
-                        "Comp enemiga con {} AP / {} CC fuerte → priorizá Botas de Mercurio",
-                        profile.ap_threats, profile.heavy_cc
-                    ));
-                    boots_list.push(ItemEntry::new(3111, 1, "Recomendada vs AP/CC"));
-                }
-            } else if profile.ad_threats >= 3 && damage_kind != DamageKind::Magic {
-                if default_boots != 3047 {
-                    adaptations.push(format!(
-                        "Comp enemiga mayormente AD ({}/5) → considerá Botas Blindadas",
-                        profile.ad_threats
-                    ));
-                    boots_list.push(ItemEntry::new(3047, 1, "Recomendada vs Full AD"));
-                }
-            }
-
-            // Defense shard adaptation for heavy CC
-            if profile.heavy_cc >= 2 {
-                runes.stat_shards[2] = SHARD_TENACITY;
-                adaptations.push("Fragmento defensivo ajustado a Tenacidad por exceso de CC enemigo".to_string());
-            }
-
-            // Anti-Heal adaptation
-            if profile.healers >= 2 {
-                let antiheal = match damage_kind {
-                    DamageKind::Magic => 3165, // Morellonomicon
-                    DamageKind::Tank => 3075,  // Thornmail
-                    DamageKind::Physical => {
-                        if role == Role::Bot {
-                            3033 // Mortal Reminder
-                        } else {
-                            6609 // Chempunk Chainsword
-                        }
-                    }
-                    DamageKind::SupportEnchanter => 3165,
-                };
-                if !sit_ids.contains(&antiheal) && !core_ids.contains(&antiheal) {
-                    sit_ids.insert(0, antiheal);
-                }
-                adaptations.push(format!(
-                    "Curación alta enemiga ({} campeones) → agregamos corta-curas prioritario",
-                    profile.healers
-                ));
-            }
-
-            // Anti-Tank penetration adaptation
-            if profile.tanks >= 2 {
-                let pen_item = match damage_kind {
-                    DamageKind::Magic => 3135,    // Void Staff
-                    DamageKind::Physical => {
-                        if role == Role::Bot {
-                            3036 // Lord Dominik's Regards
-                        } else {
-                            3071 // Black Cleaver
-                        }
-                    }
-                    _ => 0,
-                };
-                if pen_item != 0 && !sit_ids.contains(&pen_item) && !core_ids.contains(&pen_item) {
-                    sit_ids.insert(0, pen_item);
-                    adaptations.push(format!(
-                        "Frontline pesada ({} tanques) → priorizá penetración temprana",
-                        profile.tanks
-                    ));
-                }
-            }
-
-            // Heavy AP defensive tech
-            if profile.ap_threats >= 3 {
-                let mr_item = match damage_kind {
-                    DamageKind::Physical => 3156, // Maw of Malmortius
-                    DamageKind::Magic => 3102,    // Banshee's Veil
-                    DamageKind::Tank => 2504,     // Kaenic Rookern
-                    DamageKind::SupportEnchanter => 3190,
-                };
-                if !sit_ids.contains(&mr_item) && !core_ids.contains(&mr_item) {
-                    sit_ids.insert(0, mr_item);
-                }
-            }
-
-            // Heavy AD defensive tech
-            if profile.ad_threats >= 3 {
-                let armor_item = match damage_kind {
-                    DamageKind::Physical => 6333, // Death's Dance
-                    DamageKind::Magic => 3157,    // Zhonya's Hourglass
-                    DamageKind::Tank => 3110,     // Frozen Heart
-                    DamageKind::SupportEnchanter => 3190,
-                };
-                if !sit_ids.contains(&armor_item) && !core_ids.contains(&armor_item) {
-                    sit_ids.insert(0, armor_item);
-                }
-            }
-
-            Some(format!(
-                "Enemigos ({}): {} AD · {} AP · {} Tanques · {} Curación · {} CC",
-                enemy_champ_ids.len(),
-                profile.ad_threats,
-                profile.ap_threats,
-                profile.tanks,
-                profile.healers,
-                profile.heavy_cc
-            ))
-        } else {
-            None
+        let draft_ctx = DraftContext {
+            my_champ_id: champ_id,
+            my_role: role,
+            my_damage_kind: damage_kind,
+            ally_ids: ally_champ_ids,
+            enemy_ids: enemy_champ_ids,
+            draft_complete,
+            total_picks,
+            expected_picks,
         };
+        let draft_summary = optimize_for_full_draft(
+            catalog,
+            &self.external,
+            &draft_ctx,
+            &mut runes,
+            &mut summoner_spells,
+            default_boots,
+            &mut boots_list,
+            &mut core_ids,
+            &mut sit_ids,
+            &mut adaptations,
+        );
 
         if !catalog.item_exists(default_boots) {
             default_boots = 3047;
@@ -313,7 +241,7 @@ impl RecommendationEngine {
             core,
             situational,
             adaptations,
-            enemy_profile_summary,
+            draft_summary,
         }
     }
 }
@@ -437,50 +365,6 @@ fn starters_for_role(role: Role, damage_kind: DamageKind, catalog: &GameCatalog)
         .filter(|(id, _, _)| catalog.item_exists(*id))
         .map(|(id, count, note)| ItemEntry::new(id, count, note))
         .collect()
-}
-
-struct EnemyProfile {
-    ad_threats: usize,
-    ap_threats: usize,
-    tanks: usize,
-    healers: usize,
-    heavy_cc: usize,
-}
-
-fn analyze_enemies(catalog: &GameCatalog, enemy_ids: &[i64]) -> EnemyProfile {
-    let mut profile = EnemyProfile {
-        ad_threats: 0,
-        ap_threats: 0,
-        tanks: 0,
-        healers: 0,
-        heavy_cc: 0,
-    };
-
-    for &id in enemy_ids {
-        let Some(champ) = catalog.champion_by_id(id) else {
-            continue;
-        };
-        let key = champ.key_name.to_ascii_lowercase();
-        let has = |t: &str| champ.tags.iter().any(|tag| tag.eq_ignore_ascii_case(t));
-
-        if has("Tank") || champ.defense >= 8 {
-            profile.tanks += 1;
-        }
-        if champ.magic >= champ.attack && (has("Mage") || champ.magic >= 6) {
-            profile.ap_threats += 1;
-        } else if champ.attack >= 5 || has("Marksman") || has("Fighter") || has("Assassin") {
-            profile.ad_threats += 1;
-        }
-
-        if HEAVY_HEALERS.contains(&key.as_str()) {
-            profile.healers += 1;
-        }
-        if HEAVY_CC_CHAMPS.contains(&key.as_str()) || has("Tank") {
-            profile.heavy_cc += 1;
-        }
-    }
-
-    profile
 }
 
 fn infer_damage_kind(champ: Option<&ChampionInfo>, role: Role) -> DamageKind {
@@ -788,12 +672,21 @@ mod tests {
     fn adapts_boots_shard_and_antiheal_vs_heavy_ap_cc_heal() {
         let catalog = mock_catalog();
         let engine = RecommendationEngine::new();
-        let rec = engine.recommend(&catalog, 103, Role::Mid, &[266, 16, 111, 99, 127]);
+        let rec = engine.recommend(
+            &catalog,
+            103,
+            Role::Mid,
+            &[],
+            &[266, 16, 111, 99, 127],
+            true,
+            10,
+            10,
+        );
 
         // Should recommend Mercury's Treads (3111) first vs heavy AP/CC
         assert_eq!(rec.boots.first().map(|b| b.id), Some(3111));
         // Defense shard should adapt to Tenacity (5013)
-        assert_eq!(rec.runes.stat_shards[2], SHARD_TENACITY);
+        assert_eq!(rec.runes.stat_shards[2], 5013);
         // Should add Morellonomicon (3165) for anti-heal
         assert!(rec.situational.iter().any(|i| i.id == 3165));
         // Should always produce exactly 9 perk IDs for LCU
@@ -804,7 +697,7 @@ mod tests {
     fn jungle_role_uses_jungle_pet_starter() {
         let catalog = mock_catalog();
         let engine = RecommendationEngine::new();
-        let rec = engine.recommend(&catalog, 266, Role::Jungle, &[]);
+        let rec = engine.recommend(&catalog, 266, Role::Jungle, &[], &[], false, 1, 10);
         assert!(rec.starters.iter().any(|i| matches!(i.id, 1101..=1103)));
         assert!(rec.summoner_spells.contains(&SPELL_SMITE));
     }
@@ -840,12 +733,57 @@ mod tests {
         );
 
         let engine = RecommendationEngine::new();
-        let briar = engine.recommend(&catalog, 233, Role::Jungle, &[]);
+        let briar = engine.recommend(&catalog, 233, Role::Jungle, &[], &[], false, 1, 10);
         assert_eq!(briar.runes.primary_style_id, PRECISION);
         assert_eq!(briar.runes.primary_perks[0], 8005); // Press the Attack, NOT Electrocute
 
-        let generic = engine.recommend(&catalog, 999, Role::Jungle, &[]);
+        let generic = engine.recommend(&catalog, 999, Role::Jungle, &[], &[], false, 1, 10);
         assert_eq!(generic.runes.primary_style_id, PRECISION);
         assert_eq!(generic.runes.primary_perks[0], 8010); // Conqueror, NOT Electrocute
+    }
+
+    #[test]
+    fn full_draft_swaps_bone_plating_to_second_wind_vs_ranged_poke_and_detects_full_ad_allies() {
+        let mut catalog = mock_catalog();
+        for (id, key, tags, atk, def, mag) in [
+            (122, "Darius", vec!["Fighter", "Tank"], 9, 5, 1),
+            (17, "Teemo", vec!["Marksman", "Assassin"], 5, 3, 7),
+            (64, "LeeSin", vec!["Fighter", "Assassin"], 8, 5, 3),
+            (238, "Zed", vec!["Assassin"], 9, 2, 1),
+            (222, "Jinx", vec!["Marksman"], 9, 2, 4),
+            (555, "Pyke", vec!["Support", "Assassin"], 9, 3, 1),
+        ] {
+            catalog.champions.insert(
+                id,
+                ChampionInfo {
+                    id,
+                    key_name: key.to_string(),
+                    name: key.to_string(),
+                    tags: tags.into_iter().map(String::from).collect(),
+                    partype: "Mana".to_string(),
+                    attack: atk,
+                    defense: def,
+                    magic: mag,
+                },
+            );
+        }
+
+        let engine = RecommendationEngine::new();
+        // Darius Top with 4 AD allies facing Teemo Top (ranged poke)
+        let rec = engine.recommend(
+            &catalog,
+            122,
+            Role::Top,
+            &[64, 238, 222, 555],
+            &[17, 111, 99, 16, 127],
+            true,
+            10,
+            10,
+        );
+
+        // Resolve secondary should swap Bone Plating (8473) -> Second Wind (8444) vs Teemo poke!
+        assert!(rec.runes.secondary_perks.contains(&8444));
+        // Full AD ally comp should promote Black Cleaver (3071)
+        assert!(rec.situational.iter().any(|i| i.id == 3071));
     }
 }

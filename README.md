@@ -49,10 +49,26 @@ cargo build --release
    ```
 3. En **Macro.gg**, tocá **Recargar builds.json** (o reabrí la app) para ver los winrates, partidas OTP y builds reales al instante.
 
-## Estructura del proyecto
+## Arquitectura (Clean Architecture + SOLID + DI)
 
-- `src/main.rs` — Arranque de la app, runtime Tokio y bucle de monitoreo del cliente de LoL.
-- `src/ddragon.rs` — Descarga y caché local del catálogo de campeones, ítems y runas de Riot Data Dragon.
-- `src/lcu/` — Descubrimiento de `lockfile`, lectura de Champ Select, importador de runas (`/lol-perks/v1/pages`) e importador de Item Sets (`/lol-item-sets/v1/item-sets/{summonerId}/sets`).
-- `src/engine/` — Motor de recomendaciones, presets curados, soporte para `data/builds.json` y adaptación a enemigos.
-- `src/ui.rs` — Interfaz nativa en `egui`.
+- `src/domain/` — **Dominio puro** (0 dependencias de red, disco o UI):
+  - `models.rs` — Entidades y tipos del dominio (`Role`, `BuildRecommendation`, `DraftCoachReport`, `FlashKey`).
+  - `catalog.rs` — Modelo del catálogo de campeones, ítems y runas + validación de parche.
+  - `build_index.rs` — Índice en memoria de builds meta/personalizadas.
+  - `data/` — Tablas estáticas separadas de la lógica (`presets.rs`, `matchups.rs`).
+  - `draft.rs` — Optimizador de matchup y composición 5v5.
+  - `coach.rs` — Recomendador de Top 5 counter picks + sinergia de equipo.
+  - `engine.rs` — Motor principal (`RecommendationEngine`).
+- `src/application/` — **Casos de uso y Puertos (Traits)**:
+  - `ports.rs` — Interfaces (`LeagueGateway`, `CatalogProvider`, `BuildRepository`, `SettingsRepository`, `UiNotifier`).
+  - `state.rs` — Estado de aplicación y comandos (`AppState`, `AppSettings`, `WorkerCommand`).
+  - `import_service.rs` — Caso de uso de auto-importación (`ImportService`).
+  - `worker.rs` — Orquestador con Inyección de Dependencias (`ChampSelectOrchestrator`) + tests unitarios con `MockGateway`.
+- `src/infrastructure/` — **Adaptadores concretos**:
+  - `lcu/` — `LcuHttpGateway`, descubrimiento de `lockfile`, Champ Select, runas, Item Sets y Summoner Spells.
+  - `ddragon_client.rs` — Adaptador HTTP + caché de Data Dragon.
+  - `json_build_repo.rs` y `json_settings_repo.rs` — Repositorios locales en JSON.
+- `src/ui/` — **Presentación (`egui`) dividida por componente (SRP)**:
+  - `theme.rs`, `icons.rs`, `top_bar.rs`, `controls.rs`, `coach_card.rs`, `hero_card.rs`, `draft_card.rs`, `build_panel.rs`, `runes_panel.rs`, `mod.rs`.
+- `src/main.rs` — **Composition Root** (~75 líneas que conectan los adaptadores reales con la aplicación).
+- `src/bin/macrogg_sync.rs` — Recolector CLI High-Elo & OTP vía Riot API.

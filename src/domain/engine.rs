@@ -1,35 +1,26 @@
-pub mod coach;
-pub mod draft;
-pub mod presets;
-pub mod types;
-
-use crate::ddragon::{ChampionInfo, GameCatalog};
-use crate::engine::draft::{optimize_for_full_draft, DraftContext};
-use crate::engine::presets::{
-    builtin_preset, ExternalBuildStore, PresetBuild, DOMINATION, INSPIRATION, PRECISION, RESOLVE,
-    SHARD_ADAPTIVE, SHARD_AH, SHARD_AS, SHARD_HP_FLAT, SHARD_HP_SCALE, SHARD_MS, SORCERY,
-};
-use crate::engine::types::{
-    BuildRecommendation, DamageKind, ItemEntry, Role, RunePageRecommendation,
-};
-use crate::lcu::spells::{
-    SPELL_BARRIER, SPELL_EXHAUST, SPELL_FLASH, SPELL_GHOST, SPELL_HEAL, SPELL_IGNITE, SPELL_SMITE,
-    SPELL_TELEPORT,
+use crate::domain::build_index::BuildIndex;
+use crate::domain::catalog::{ChampionInfo, GameCatalog};
+use crate::domain::coach;
+use crate::domain::data::presets::{builtin_preset, PresetBuild};
+use crate::domain::draft::{optimize_for_full_draft, DraftContext};
+use crate::domain::models::{
+    BuildRecommendation, DamageKind, DraftCoachReport, ExternalBuildEntry, ItemEntry, Role,
+    RunePageRecommendation, DOMINATION, INSPIRATION, PRECISION, RESOLVE, SHARD_ADAPTIVE, SHARD_AH,
+    SHARD_AS, SHARD_HP_FLAT, SHARD_HP_SCALE, SHARD_MS, SORCERY, SPELL_BARRIER, SPELL_EXHAUST,
+    SPELL_FLASH, SPELL_GHOST, SPELL_HEAL, SPELL_IGNITE, SPELL_SMITE, SPELL_TELEPORT,
 };
 
 pub struct RecommendationEngine {
-    external: ExternalBuildStore,
+    builds: BuildIndex,
 }
 
 impl RecommendationEngine {
-    pub fn new() -> Self {
-        Self {
-            external: ExternalBuildStore::load_default(),
-        }
+    pub fn new(builds: BuildIndex) -> Self {
+        Self { builds }
     }
 
-    pub fn reload_external(&mut self) {
-        self.external = ExternalBuildStore::load_default();
+    pub fn update_builds(&mut self, builds: BuildIndex) {
+        self.builds = builds;
     }
 
     pub fn infer_default_role(champ: &ChampionInfo) -> Role {
@@ -56,10 +47,10 @@ impl RecommendationEngine {
         banned_ids: &[i64],
         favorite_keys: &[String],
         only_favorites: bool,
-    ) -> types::DraftCoachReport {
+    ) -> DraftCoachReport {
         coach::recommend_picks(
             catalog,
-            &self.external,
+            &self.builds,
             role,
             ally_ids,
             enemy_ids,
@@ -69,6 +60,7 @@ impl RecommendationEngine {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn recommend(
         &self,
         catalog: &GameCatalog,
@@ -88,14 +80,8 @@ impl RecommendationEngine {
             .map(|c| c.key_name.clone())
             .unwrap_or_else(|| champ_name.clone());
 
-        // 1. Base recommendation:
-        //    Priority:
-        //      a) Reliable Riot API / custom builds.json entry (>= 3 games or >= 2 OTP games or hand-edited)
-        //      b) Built-in curated preset for this champion
-        //      c) Low-sample Riot API entry (if champion has no curated preset)
-        //      d) Smart primary-tag archetype fallback
         let has_curated = builtin_preset(&champ_key, role).is_some();
-        let ext_match = self.external.find(&champ_key, role, !has_curated);
+        let ext_match = self.builds.find(&champ_key, role, !has_curated);
 
         let (
             mut runes,
@@ -163,7 +149,6 @@ impl RecommendationEngine {
 
         let mut summoner_spells = resolve_summoner_spells(&champ_key, champ, role, external_spells);
 
-        // 2. Role-aware starter items
         let starters = if let Some(custom) = custom_starters {
             custom
                 .into_iter()
@@ -174,7 +159,6 @@ impl RecommendationEngine {
             starters_for_role(role, damage_kind, catalog)
         };
 
-        // 3. Full 10-champion Matchup & Team-Comp Optimization
         let mut adaptations = Vec::new();
         let mut boots_list: Vec<ItemEntry> = Vec::new();
         let draft_ctx = DraftContext {
@@ -189,7 +173,7 @@ impl RecommendationEngine {
         };
         let draft_summary = optimize_for_full_draft(
             catalog,
-            &self.external,
+            &self.builds,
             &draft_ctx,
             &mut runes,
             &mut summoner_spells,
@@ -207,7 +191,6 @@ impl RecommendationEngine {
             boots_list.push(ItemEntry::new(default_boots, 1, "Estándar"));
         }
 
-        // 4. Patch validation pass: filter out any item retired in the live patch
         core_ids.retain(|&id| catalog.item_exists(id));
         sit_ids.retain(|&id| catalog.item_exists(id) && !core_ids.contains(&id));
         sit_ids.truncate(5);
@@ -223,7 +206,6 @@ impl RecommendationEngine {
             .map(|id| ItemEntry::new(id, 1, "Situacional"))
             .collect();
 
-        // 5. Patch rune validation pass: ensure every rune ID exists in live runesReforged.json
         sanitize_runes(catalog, &mut runes);
 
         BuildRecommendation {
@@ -246,6 +228,24 @@ impl RecommendationEngine {
     }
 }
 
+fn format_meta_stats(ext: &ExternalBuildEntry) -> Option<String> {
+    let games = ext.games?;
+    let mut parts = Vec::new();
+    if let Some(wr) = ext.winrate {
+        parts.push(format!("{:.1}% WR", wr));
+    }
+    if let Some(otp) = ext.otp_games {
+        if otp > 0 {
+            parts.push(format!("{} partidas ({} OTP)", games, otp));
+        } else {
+            parts.push(format!("{} partidas", games));
+        }
+    } else {
+        parts.push(format!("{} partidas", games));
+    }
+    Some(parts.join(" · "))
+}
+
 fn resolve_summoner_spells(
     champ_key: &str,
     champ: Option<&ChampionInfo>,
@@ -254,7 +254,6 @@ fn resolve_summoner_spells(
 ) -> [u32; 2] {
     let key = champ_key.to_ascii_lowercase();
 
-    // Jungle safety net: ALWAYS ensure Smite is equipped
     if role == Role::Jungle {
         if let Some(ext) = external_spells {
             if ext[0] == SPELL_SMITE || ext[1] == SPELL_SMITE {
@@ -274,7 +273,6 @@ fn resolve_summoner_spells(
         }
     }
 
-    // Champion-specific preferences when not overridden by Riot API data
     match key.as_str() {
         "darius" | "nasus" | "singed" | "tryndamere" => return [SPELL_FLASH, SPELL_GHOST],
         "garen" | "katarina" | "zed" | "talon" | "qiyana" | "akali" | "fizz" | "leblanc"
@@ -311,24 +309,6 @@ fn resolve_summoner_spells(
     }
 }
 
-fn format_meta_stats(ext: &presets::ExternalBuildEntry) -> Option<String> {
-    let games = ext.games?;
-    let mut parts = Vec::new();
-    if let Some(wr) = ext.winrate {
-        parts.push(format!("{:.1}% WR", wr));
-    }
-    if let Some(otp) = ext.otp_games {
-        if otp > 0 {
-            parts.push(format!("{} partidas ({} OTP)", games, otp));
-        } else {
-            parts.push(format!("{} partidas", games));
-        }
-    } else {
-        parts.push(format!("{} partidas", games));
-    }
-    Some(parts.join(" · "))
-}
-
 fn sanitize_runes(catalog: &GameCatalog, runes: &mut RunePageRecommendation) {
     for slot_idx in 0..4 {
         runes.primary_perks[slot_idx] =
@@ -345,19 +325,37 @@ fn starters_for_role(role: Role, damage_kind: DamageKind, catalog: &GameCatalog)
     let raw: Vec<(u32, u32, &str)> = match role {
         Role::Jungle => {
             let pet = match damage_kind {
-                DamageKind::Tank => 1103,     // Mosstomper
-                DamageKind::Magic => 1102,    // Gustwalker
-                _ => 1101,                    // Scorchclaw
+                DamageKind::Tank => 1103,
+                DamageKind::Magic => 1102,
+                _ => 1101,
             };
-            vec![(pet, 1, "Mascota de Jungla"), (2003, 1, "Poción"), (3340, 1, "Centinela")]
+            vec![
+                (pet, 1, "Mascota de Jungla"),
+                (2003, 1, "Poción"),
+                (3340, 1, "Centinela"),
+            ]
         }
-        Role::Support => {
-            vec![(3865, 1, "Ítem de Soporte"), (2003, 2, "Pociones"), (3340, 1, "Centinela")]
-        }
+        Role::Support => vec![
+            (3865, 1, "Ítem de Soporte"),
+            (2003, 2, "Pociones"),
+            (3340, 1, "Centinela"),
+        ],
         _ => match damage_kind {
-            DamageKind::Magic => vec![(1056, 1, "Anillo de Doran"), (2003, 2, "Pociones"), (3340, 1, "Centinela")],
-            DamageKind::Tank => vec![(1054, 1, "Escudo de Doran"), (2003, 1, "Poción"), (3340, 1, "Centinela")],
-            _ => vec![(1055, 1, "Espada de Doran"), (2003, 1, "Poción"), (3340, 1, "Centinela")],
+            DamageKind::Magic => vec![
+                (1056, 1, "Anillo de Doran"),
+                (2003, 2, "Pociones"),
+                (3340, 1, "Centinela"),
+            ],
+            DamageKind::Tank => vec![
+                (1054, 1, "Escudo de Doran"),
+                (2003, 1, "Poción"),
+                (3340, 1, "Centinela"),
+            ],
+            _ => vec![
+                (1055, 1, "Espada de Doran"),
+                (2003, 1, "Poción"),
+                (3340, 1, "Centinela"),
+            ],
         },
     };
 
@@ -474,8 +472,6 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
         };
     }
 
-    // Check PRIMARY Fighter BEFORE Assassin so Fighter/Assassin hybrids (Briar, Riven, Yi, Nocturne, Pantheon, etc.)
-    // get Precision (Conqueror/PTA) bruiser builds instead of Electrocute Lethality!
     if is_primary("Fighter") {
         if is_ap {
             return PresetBuild {
@@ -579,7 +575,6 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
         };
     }
 
-    // Default AD Fighter / Bruiser
     PresetBuild {
         archetype_label: "Luchador AD",
         damage_kind: DamageKind::Physical,
@@ -599,7 +594,6 @@ fn generate_archetype_build(champ: Option<&ChampionInfo>, role: Role) -> PresetB
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ddragon::ChampionInfo;
     use std::collections::HashMap;
 
     fn mock_catalog() -> GameCatalog {
@@ -617,7 +611,6 @@ mod tests {
                 magic: 8,
             },
         );
-        // Heavy AP + CC + Healing enemy team
         for (id, key, tags, atk, def, mag) in [
             (266, "Aatrox", vec!["Fighter"], 8, 4, 3),
             (16, "Soraka", vec!["Support", "Mage"], 2, 5, 7),
@@ -671,7 +664,7 @@ mod tests {
     #[test]
     fn adapts_boots_shard_and_antiheal_vs_heavy_ap_cc_heal() {
         let catalog = mock_catalog();
-        let engine = RecommendationEngine::new();
+        let engine = RecommendationEngine::new(BuildIndex::default());
         let rec = engine.recommend(
             &catalog,
             103,
@@ -683,20 +676,16 @@ mod tests {
             10,
         );
 
-        // Should recommend Mercury's Treads (3111) first vs heavy AP/CC
         assert_eq!(rec.boots.first().map(|b| b.id), Some(3111));
-        // Defense shard should adapt to Tenacity (5013)
         assert_eq!(rec.runes.stat_shards[2], 5013);
-        // Should add Morellonomicon (3165) for anti-heal
         assert!(rec.situational.iter().any(|i| i.id == 3165));
-        // Should always produce exactly 9 perk IDs for LCU
         assert_eq!(rec.runes.all_perk_ids().len(), 9);
     }
 
     #[test]
     fn jungle_role_uses_jungle_pet_starter() {
         let catalog = mock_catalog();
-        let engine = RecommendationEngine::new();
+        let engine = RecommendationEngine::new(BuildIndex::default());
         let rec = engine.recommend(&catalog, 266, Role::Jungle, &[], &[], false, 1, 10);
         assert!(rec.starters.iter().any(|i| matches!(i.id, 1101..=1103)));
         assert!(rec.summoner_spells.contains(&SPELL_SMITE));
@@ -732,14 +721,14 @@ mod tests {
             },
         );
 
-        let engine = RecommendationEngine::new();
+        let engine = RecommendationEngine::new(BuildIndex::default());
         let briar = engine.recommend(&catalog, 233, Role::Jungle, &[], &[], false, 1, 10);
         assert_eq!(briar.runes.primary_style_id, PRECISION);
-        assert_eq!(briar.runes.primary_perks[0], 8005); // Press the Attack, NOT Electrocute
+        assert_eq!(briar.runes.primary_perks[0], 8005);
 
         let generic = engine.recommend(&catalog, 999, Role::Jungle, &[], &[], false, 1, 10);
         assert_eq!(generic.runes.primary_style_id, PRECISION);
-        assert_eq!(generic.runes.primary_perks[0], 8010); // Conqueror, NOT Electrocute
+        assert_eq!(generic.runes.primary_perks[0], 8010);
     }
 
     #[test]
@@ -768,8 +757,7 @@ mod tests {
             );
         }
 
-        let engine = RecommendationEngine::new();
-        // Darius Top with 4 AD allies facing Teemo Top (ranged poke)
+        let engine = RecommendationEngine::new(BuildIndex::default());
         let rec = engine.recommend(
             &catalog,
             122,
@@ -781,9 +769,7 @@ mod tests {
             10,
         );
 
-        // Resolve secondary should swap Bone Plating (8473) -> Second Wind (8444) vs Teemo poke!
         assert!(rec.runes.secondary_perks.contains(&8444));
-        // Full AD ally comp should promote Black Cleaver (3071)
         assert!(rec.situational.iter().any(|i| i.id == 3071));
     }
 }

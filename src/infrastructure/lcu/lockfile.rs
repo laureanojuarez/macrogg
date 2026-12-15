@@ -13,7 +13,6 @@ pub struct LcuCredentials {
 const FALLBACK_DRIVES: &[&str] = &["C", "D", "E", "F", "G"];
 
 pub fn discover_lockfile() -> Option<LcuCredentials> {
-    // 1. Fast path: check standard Windows install paths first (zero process-scan overhead)
     for drive in FALLBACK_DRIVES {
         let candidate = PathBuf::from(format!(
             r"{}:\Riot Games\League of Legends\lockfile",
@@ -24,12 +23,7 @@ pub fn discover_lockfile() -> Option<LcuCredentials> {
         }
     }
 
-    // 2. Auto-detect via running LeagueClientUx.exe / LeagueClient.exe process
-    if let Some(creds) = find_from_running_process() {
-        return Some(creds);
-    }
-
-    None
+    find_from_running_process()
 }
 
 fn find_from_running_process() -> Option<LcuCredentials> {
@@ -45,12 +39,10 @@ fn find_from_running_process() -> Option<LcuCredentials> {
     for process in sys.processes().values() {
         let name = process.name().to_string_lossy().to_ascii_lowercase();
         if name == "leagueclientux.exe" || name == "leagueclient.exe" {
-            // Try reading --app-port and --remoting-auth-token directly from command line
             if let Some(creds) = parse_from_cmd(process.cmd()) {
                 return Some(creds);
             }
 
-            // Try reading lockfile next to executable
             if let Some(exe) = process.exe() {
                 if let Some(dir) = exe.parent() {
                     if let Some(creds) = parse_lockfile(&dir.join("lockfile")) {
@@ -95,7 +87,6 @@ fn read_file_shared(path: &Path) -> Option<String> {
     #[cfg(windows)]
     {
         use std::os::windows::fs::OpenOptionsExt;
-        // FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
         opts.share_mode(0x7);
     }
     let mut file = opts.open(path).ok()?;

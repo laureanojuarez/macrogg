@@ -1,5 +1,5 @@
-use crate::engine::types::RunePageRecommendation;
-use crate::lcu::LcuClient;
+use crate::domain::models::RunePageRecommendation;
+use crate::infrastructure::lcu::LcuClient;
 use serde::{Deserialize, Serialize};
 
 const PAGE_PREFIX: &str = "MacroGG:";
@@ -46,13 +46,11 @@ pub async fn import_rune_page(
 
     let deletable: Vec<&LcuRunePage> = pages.iter().filter(|p| p.is_deletable).collect();
 
-    // 1. Prefer replacing an existing MacroGG-managed page so we don't touch user's pages
     let target_to_delete = deletable
         .iter()
         .find(|p| p.name.starts_with(PAGE_PREFIX))
         .copied()
         .or_else(|| {
-            // 2. Otherwise only delete if the user has reached their owned custom page cap
             if deletable.len() >= owned_cap {
                 deletable
                     .iter()

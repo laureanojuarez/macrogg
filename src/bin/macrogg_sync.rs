@@ -1,6 +1,6 @@
-use macrogg::ddragon::{self, GameCatalog};
-use macrogg::engine::presets::ExternalBuildEntry;
-use macrogg::engine::types::{Role, RunePageRecommendation};
+use macrogg::domain::catalog::GameCatalog;
+use macrogg::domain::models::{ExternalBuildEntry, Role, RunePageRecommendation};
+use macrogg::infrastructure::ddragon_client;
 use reqwest::header::{HeaderMap, HeaderValue};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -612,7 +612,7 @@ async fn main() {
     let args = parse_args();
 
     println!("Cargando catálogo de Data Dragon...");
-    let catalog = match ddragon::load_catalog().await {
+    let catalog = match ddragon_client::load_catalog().await {
         Ok(c) => c,
         Err(e) => {
             eprintln!("Error cargando Data Dragon: {}", e);

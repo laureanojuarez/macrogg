@@ -46,7 +46,6 @@ impl IconCache {
         }
     }
 
-    /// Uploads any background-decoded PNGs to the GPU without blocking the UI thread.
     pub fn drain_ready(&mut self, ctx: &egui::Context) {
         while let Ok((key, maybe_img)) = self.rx.try_recv() {
             self.in_flight.remove(&key);
@@ -62,7 +61,6 @@ impl IconCache {
         }
     }
 
-    /// Returns a GPU texture ID if ready, or schedules an async background load (disk cache -> CDN).
     pub fn get_or_load(
         &mut self,
         ctx: &egui::Context,
@@ -86,16 +84,7 @@ impl IconCache {
         let repaint_ctx = ctx.clone();
 
         self.rt.spawn(async move {
-            let bytes = if let Ok(cached) = fs::read(&disk_path) {
-                if !cached.is_empty() {
-                    Some(cached)
-                } else {
-                    None
-                }
-            } else {
-                None
-            };
-
+            let bytes = fs::read(&disk_path).ok().filter(|b| !b.is_empty());
             let bytes = match bytes {
                 Some(b) => Some(b),
                 None => match http.get(&url).send().await {

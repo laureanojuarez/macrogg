@@ -1,3 +1,4 @@
+use crate::domain::models::ActiveChampSelect;
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -58,28 +59,13 @@ pub struct ChampSelectAction {
     pub completed: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ActiveChampSelect {
-    pub champion_id: i64,
-    pub is_locked_in: bool,
-    pub assigned_position: String,
-    pub ally_champions: Vec<i64>,
-    pub enemy_champions: Vec<i64>,
-    pub banned_champions: Vec<i64>,
-    pub timer_phase: String,
-    pub total_picked: usize,
-    pub expected_total: usize,
-    pub is_draft_complete: bool,
-}
-
 impl ChampSelectSession {
-    pub fn extract_state(&self) -> Option<ActiveChampSelect> {
+    pub fn into_domain(&self) -> Option<ActiveChampSelect> {
         let me = self
             .my_team
             .iter()
             .find(|m| m.cell_id == self.local_player_cell_id)?;
 
-        // Check if local player has an active pick action in progress or completed
         let mut action_champ = 0;
         let mut is_locked_in = false;
         for group in &self.actions {
@@ -161,8 +147,6 @@ impl ChampSelectSession {
         let total_picked = locked_allies + locked_enemies;
         let expected_total = (self.my_team.len() + self.their_team.len()).max(1);
 
-        // Draft is complete when LCU enters FINALIZATION, or when all slots on both teams have locked in
-        // (also handles Practice Tool where their_team is empty and local player locked in).
         let is_draft_complete = timer_phase.eq_ignore_ascii_case("FINALIZATION")
             || (is_locked_in && total_picked >= expected_total)
             || (is_locked_in && self.their_team.is_empty());
@@ -204,7 +188,7 @@ mod tests {
         }"#;
 
         let session: ChampSelectSession = serde_json::from_str(raw).unwrap();
-        let state = session.extract_state().unwrap();
+        let state = session.into_domain().unwrap();
         assert_eq!(state.champion_id, 103);
         assert!(!state.is_locked_in);
         assert!(!state.is_draft_complete);
@@ -229,7 +213,7 @@ mod tests {
         }"#;
 
         let session: ChampSelectSession = serde_json::from_str(raw).unwrap();
-        let state = session.extract_state().unwrap();
+        let state = session.into_domain().unwrap();
         assert!(state.is_locked_in);
         assert!(state.is_draft_complete);
         assert_eq!(state.total_picked, 4);

@@ -1,5 +1,5 @@
-use crate::engine::types::BuildRecommendation;
-use crate::lcu::LcuClient;
+use crate::domain::models::BuildRecommendation;
+use crate::infrastructure::lcu::LcuClient;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::time::{SystemTime, UNIX_EPOCH};

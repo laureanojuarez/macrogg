@@ -4,42 +4,18 @@ pub mod lockfile;
 pub mod runes;
 pub mod spells;
 
+use crate::application::ports::LeagueGateway;
+use crate::domain::models::{
+    ActiveChampSelect, BuildRecommendation, FlashKey, RunePageRecommendation, SummonerProfile,
+};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use champ_select::ChampSelectSession;
 use lockfile::LcuCredentials;
 use reqwest::header::{HeaderMap, HeaderValue, AUTHORIZATION};
 use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
+use std::sync::RwLock;
 use std::time::Duration;
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SummonerProfile {
-    #[serde(default)]
-    pub display_name: String,
-    #[serde(default)]
-    pub game_name: String,
-    #[serde(default)]
-    pub tag_line: String,
-    #[serde(default)]
-    pub summoner_level: u32,
-}
-
-impl SummonerProfile {
-    pub fn formatted_name(&self) -> String {
-        if !self.game_name.is_empty() {
-            if !self.tag_line.is_empty() {
-                format!("{}#{}", self.game_name, self.tag_line)
-            } else {
-                self.game_name.clone()
-            }
-        } else if !self.display_name.is_empty() {
-            self.display_name.clone()
-        } else {
-            "Invocador".to_string()
-        }
-    }
-}
 
 #[derive(Clone)]
 pub struct LcuClient {
@@ -67,14 +43,6 @@ impl LcuClient {
 
         let base_url = format!("{}://127.0.0.1:{}", creds.protocol, creds.port);
         Ok(Self { base_url, http })
-    }
-
-    pub async fn get_current_summoner(&self) -> Result<SummonerProfile, String> {
-        self.get_json("/lol-summoner/v1/current-summoner").await
-    }
-
-    pub async fn get_gameflow_phase(&self) -> Result<String, String> {
-        self.get_json("/lol-gameflow/v1/gameflow-phase").await
     }
 
     pub async fn ping(&self) -> bool {
@@ -195,17 +163,97 @@ impl LcuClient {
     }
 }
 
-pub fn format_gameflow_phase(phase: &str) -> &'static str {
-    match phase {
-        "Lobby" => "En sala",
-        "Matchmaking" => "Buscando partida",
-        "ReadyCheck" => "Partida encontrada",
-        "ChampSelect" => "En Champ Select",
-        "GameStart" => "Iniciando partida",
-        "InProgress" => "En partida",
-        "Reconnect" => "Reconectar",
-        "WaitingForStats" | "PreEndOfGame" | "EndOfGame" => "Fin de partida",
-        _ => "En menú",
+/// Concrete Infrastructure Adapter implementing `LeagueGateway` via local LCU HTTPS API.
+#[derive(Default)]
+pub struct LcuHttpGateway {
+    client: RwLock<Option<LcuClient>>,
+}
+
+impl LcuHttpGateway {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    fn current_client(&self) -> Result<LcuClient, String> {
+        self.client
+            .read()
+            .unwrap()
+            .clone()
+            .ok_or_else(|| "Cliente LCU no conectado".to_string())
+    }
+}
+
+impl LeagueGateway for LcuHttpGateway {
+    async fn connect_if_available(&self) -> Result<Option<u16>, String> {
+        let Some(creds) = lockfile::discover_lockfile() else {
+            return Ok(None);
+        };
+        let port = creds.port;
+        let client = LcuClient::from_credentials(creds)?;
+        if client.ping().await {
+            *self.client.write().unwrap() = Some(client);
+            Ok(Some(port))
+        } else {
+            Ok(None)
+        }
+    }
+
+    fn is_connected(&self) -> bool {
+        self.client.read().unwrap().is_some()
+    }
+
+    fn disconnect(&self) {
+        *self.client.write().unwrap() = None;
+    }
+
+    async fn ping(&self) -> bool {
+        match self.current_client() {
+            Ok(c) => c.ping().await,
+            Err(_) => false,
+        }
+    }
+
+    async fn get_current_summoner(&self) -> Result<SummonerProfile, String> {
+        let c = self.current_client()?;
+        c.get_json("/lol-summoner/v1/current-summoner").await
+    }
+
+    async fn get_gameflow_phase(&self) -> Result<String, String> {
+        let c = self.current_client()?;
+        c.get_json("/lol-gameflow/v1/gameflow-phase").await
+    }
+
+    async fn get_champ_select(&self) -> Result<Option<ActiveChampSelect>, String> {
+        let c = self.current_client()?;
+        Ok(c.get_champ_select().await?.and_then(|s| s.into_domain()))
+    }
+
+    async fn import_rune_page(
+        &self,
+        champ_name: &str,
+        runes: &RunePageRecommendation,
+    ) -> Result<String, String> {
+        let c = self.current_client()?;
+        runes::import_rune_page(&c, champ_name, runes).await
+    }
+
+    async fn import_item_set(
+        &self,
+        champ_id: i64,
+        champ_name: &str,
+        build: &BuildRecommendation,
+    ) -> Result<String, String> {
+        let c = self.current_client()?;
+        item_sets::import_item_set(&c, champ_id, champ_name, build).await
+    }
+
+    async fn import_summoner_spells(
+        &self,
+        spells_pair: [u32; 2],
+        flash_key: FlashKey,
+    ) -> Result<(u32, u32), String> {
+        let c = self.current_client()?;
+        spells::import_summoner_spells(&c, spells_pair, flash_key).await
     }
 }
 
@@ -216,13 +264,16 @@ mod tests {
     #[tokio::test]
     #[ignore]
     async fn live_lcu_probe() {
-        let creds = lockfile::discover_lockfile().expect("No se encontró lockfile");
-        let client = LcuClient::from_credentials(creds).expect("No se pudo crear LcuClient");
-        let summoner = client
+        let gw = LcuHttpGateway::new();
+        gw.connect_if_available()
+            .await
+            .expect("Error conectando")
+            .expect("No se encontró lockfile");
+        let summoner = gw
             .get_current_summoner()
             .await
             .expect("Error leyendo summoner");
-        let phase = client.get_gameflow_phase().await.unwrap_or_default();
+        let phase = gw.get_gameflow_phase().await.unwrap_or_default();
         println!(
             "CONECTADO OK -> {} (Nv. {}) | Fase: {}",
             summoner.formatted_name(),

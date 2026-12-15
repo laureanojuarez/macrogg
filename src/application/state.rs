@@ -1,11 +1,9 @@
-use macrogg::ddragon::GameCatalog;
-use macrogg::engine::types::{BuildRecommendation, DraftCoachReport, Role};
-use macrogg::lcu::spells::FlashKey;
-use macrogg::lcu::SummonerProfile;
+use crate::domain::catalog::GameCatalog;
+use crate::domain::models::{
+    BuildRecommendation, DraftCoachReport, FlashKey, Role, SummonerProfile,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
-use std::fs;
-use std::path::PathBuf;
 
 const MAX_LOGS: usize = 12;
 
@@ -37,42 +35,16 @@ impl Default for AppSettings {
     }
 }
 
-impl AppSettings {
-    fn path() -> PathBuf {
-        if let Ok(local) = std::env::var("LOCALAPPDATA") {
-            PathBuf::from(local).join("macrogg").join("settings.json")
-        } else {
-            PathBuf::from("settings.json")
-        }
-    }
-
-    pub fn load() -> Self {
-        if let Ok(raw) = fs::read_to_string(Self::path()) {
-            if let Ok(parsed) = serde_json::from_str::<Self>(&raw) {
-                return parsed;
-            }
-        }
-        Self::default()
-    }
-
-    pub fn save(&self) {
-        let path = Self::path();
-        if let Some(parent) = path.parent() {
-            let _ = fs::create_dir_all(parent);
-        }
-        if let Ok(json) = serde_json::to_string_pretty(self) {
-            let _ = fs::write(path, json);
-        }
-    }
-}
-
 #[derive(Debug, Clone)]
 pub enum WorkerCommand {
     ImportRunesNow,
     ImportBuildNow,
     ImportSpellsNow,
     ImportAllNow,
-    SelectManualChampion { champ_id: i64, role: Role },
+    SelectManualChampion {
+        champ_id: i64,
+        role: Role,
+    },
     SetRole(Role),
     ToggleFavoriteChampion(String),
     SimulateDraft {
@@ -110,8 +82,8 @@ pub struct AppState {
     pub logs: VecDeque<String>,
 }
 
-impl Default for AppState {
-    fn default() -> Self {
+impl AppState {
+    pub fn with_settings(settings: AppSettings) -> Self {
         Self {
             lcu_connected: false,
             lcu_port: None,
@@ -120,7 +92,7 @@ impl Default for AppState {
             in_champ_select: false,
             catalog: GameCatalog::default(),
             catalog_status: "Cargando Data Dragon...".to_string(),
-            settings: AppSettings::load(),
+            settings,
             active_champ_id: None,
             active_role: Role::Mid,
             ally_champs: Vec::new(),
@@ -136,9 +108,7 @@ impl Default for AppState {
             logs: VecDeque::with_capacity(MAX_LOGS),
         }
     }
-}
 
-impl AppState {
     pub fn push_log(&mut self, msg: impl Into<String>, is_error: bool) {
         let msg = msg.into();
         self.status_line = msg.clone();

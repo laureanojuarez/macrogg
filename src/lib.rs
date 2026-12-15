@@ -1,3 +1,3 @@
-pub mod ddragon;
-pub mod engine;
-pub mod lcu;
+pub mod application;
+pub mod domain;
+pub mod infrastructure;

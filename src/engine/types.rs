@@ -92,10 +92,12 @@ impl RunePageRecommendation {
 #[derive(Debug, Clone)]
 pub struct BuildRecommendation {
     pub champion_id: i64,
+    pub champion_key: String,
     pub champion_name: String,
     pub role: Role,
     pub archetype_label: String,
     pub source_label: String,
+    pub meta_stats_label: Option<String>,
     pub runes: RunePageRecommendation,
     pub starters: Vec<ItemEntry>,
     pub boots: Vec<ItemEntry>,

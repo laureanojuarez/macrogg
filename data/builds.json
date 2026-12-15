@@ -1,0 +1,6527 @@
+[
+  {
+    "champion_key": "Aatrox",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 0.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8444,
+        8451
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3161,
+      6699,
+      6333
+    ],
+    "situational": [
+      6610
+    ]
+  },
+  {
+    "champion_key": "Ahri",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 66.66667,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8139,
+        8140,
+        8106
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8451
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      2503,
+      3100,
+      3157
+    ],
+    "situational": [
+      3152,
+      3118,
+      4645
+    ]
+  },
+  {
+    "champion_key": "Akali",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8021,
+        9101,
+        9105,
+        8017
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8451,
+        8444
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3175
+    ],
+    "core": [
+      3146,
+      4646,
+      3089
+    ],
+    "situational": [
+      4645
+    ]
+  },
+  {
+    "champion_key": "Akali",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8137,
+        8106
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8451,
+        8444
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3020
+    ],
+    "core": [
+      4645,
+      3146
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Alistar",
+    "role": "support",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 16,
+    "winrate": 43.75,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8300,
+      "primary_perks": [
+        8360,
+        8306,
+        8345,
+        8347
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8234,
+        8275
+      ],
+      "stat_shards": [
+        5007,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      3050,
+      3190,
+      3109
+    ],
+    "situational": [
+      3075
+    ]
+  },
+  {
+    "champion_key": "Ambessa",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 5,
+    "winrate": 60.000004,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8401,
+        8444,
+        8451
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8345,
+        8304
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      6692,
+      3161,
+      3026
+    ],
+    "situational": [
+      6333,
+      3071
+    ]
+  },
+  {
+    "champion_key": "Anivia",
+    "role": "bot",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 66.66667,
+    "otp_games": 3,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8126,
+        8140,
+        8105
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        8009,
+        8017
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      2065,
+      6657,
+      3107
+    ],
+    "situational": [
+      3089,
+      3157,
+      8010
+    ]
+  },
+  {
+    "champion_key": "Anivia",
+    "role": "mid",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 33.333336,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8126,
+        8141,
+        8105
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        8009,
+        8017
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3175
+    ],
+    "core": [
+      6657,
+      3157,
+      3089
+    ],
+    "situational": [
+      6653,
+      3118
+    ]
+  },
+  {
+    "champion_key": "Anivia",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8992,
+        8226,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8242
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      6657,
+      6653,
+      3118
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Anivia",
+    "role": "support",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 100.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8126,
+        8141,
+        8105
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        8009,
+        8017
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      6657,
+      3109
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Annie",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8139,
+        8137,
+        8106
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8226,
+        8237
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3173
+    ],
+    "core": [
+      3118,
+      4645,
+      3152
+    ],
+    "situational": [
+      4646
+    ]
+  },
+  {
+    "champion_key": "Aphelios",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8005,
+        9111,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3085,
+      2523,
+      3033
+    ],
+    "situational": [
+      3031,
+      3026
+    ]
+  },
+  {
+    "champion_key": "AurelionSol",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8233,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        8009,
+        8017
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3175
+    ],
+    "core": [
+      8010,
+      3089,
+      6653
+    ],
+    "situational": [
+      3116
+    ]
+  },
+  {
+    "champion_key": "Aurora",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8140,
+        8106
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8226,
+        8237
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3175
+    ],
+    "core": [
+      4645,
+      4646,
+      3102
+    ],
+    "situational": [
+      3135,
+      6655,
+      3089
+    ]
+  },
+  {
+    "champion_key": "Azir",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        8009,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8345
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      6653,
+      3115
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Azir",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8021,
+        8009,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8242
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3173
+    ],
+    "core": [
+      4645,
+      3115,
+      3089
+    ],
+    "situational": [
+      3100
+    ]
+  },
+  {
+    "champion_key": "Bard",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 6,
+    "winrate": 66.66667,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8126,
+        8141,
+        8105
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      3190,
+      3222,
+      3109
+    ],
+    "situational": [
+      3165
+    ]
+  },
+  {
+    "champion_key": "Caitlyn",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        8009,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3094,
+      6676
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Camille",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 9,
+    "winrate": 33.333336,
+    "otp_games": 4,
+    "summoner_spells": [
+      12,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8401,
+        8444,
+        8451
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3078,
+      3074,
+      6333
+    ],
+    "situational": [
+      3053,
+      3156
+    ]
+  },
+  {
+    "champion_key": "Camille",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 25.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        9923,
+        8143,
+        8141,
+        8135
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8401,
+        8473
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3073,
+      3050,
+      3814
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Cassiopeia",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 66.66667,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8992,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5008,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3170
+    ],
+    "core": [
+      6657,
+      3152,
+      3116
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Cassiopeia",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8992,
+        8226,
+        8210,
+        8236
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        8009,
+        8017
+      ],
+      "stat_shards": [
+        5007,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      2503
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Chogath",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        9923,
+        8126,
+        8140,
+        8106
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8224,
+        8234
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      3084
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Corki",
+    "role": "bot",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 10,
+    "winrate": 40.0,
+    "otp_games": 4,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        8009,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3508,
+      2523,
+      3031
+    ],
+    "situational": [
+      3033,
+      6676,
+      3036,
+      3157,
+      3078
+    ]
+  },
+  {
+    "champion_key": "Corki",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8021,
+        8009,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8313,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3078,
+      3031,
+      3094
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "DrMundo",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8446,
+        8444,
+        8451
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8345,
+        8410
+      ],
+      "stat_shards": [
+        5005,
+        5001,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      2502,
+      3084,
+      3065
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Ekko",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8128,
+        8143,
+        8137,
+        8135
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3020
+    ],
+    "core": [
+      2510,
+      4645,
+      3089
+    ],
+    "situational": [
+      3135,
+      3152,
+      4646
+    ]
+  },
+  {
+    "champion_key": "Ekko",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        9923,
+        8143,
+        8137,
+        8105
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3175
+    ],
+    "core": [
+      3089,
+      4645,
+      2510
+    ],
+    "situational": [
+      4646
+    ]
+  },
+  {
+    "champion_key": "Elise",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8141,
+        8105
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8275,
+        8234
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3152
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Ezreal",
+    "role": "bot",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 17,
+    "winrate": 52.941177,
+    "otp_games": 6,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        8009,
+        9105,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8316
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3078,
+      3161,
+      2517
+    ],
+    "situational": [
+      6694,
+      3508,
+      3146,
+      3110,
+      3036
+    ]
+  },
+  {
+    "champion_key": "Ezreal",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      1,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8137,
+        8106
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8226,
+        8237
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3175
+    ],
+    "core": [
+      3146,
+      3135,
+      3100
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Fiora",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 0.0,
+    "otp_games": 3,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8005,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8345,
+        8347
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3074,
+      3078
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Fizz",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8140,
+        8135
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8226,
+        8210
+      ],
+      "stat_shards": [
+        5007,
+        5008,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      3100,
+      3157,
+      3089
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Galio",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 66.66667,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8275,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3174
+    ],
+    "core": [
+      3152,
+      2504,
+      4005
+    ],
+    "situational": [
+      4646
+    ]
+  },
+  {
+    "champion_key": "Galio",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8444,
+        8451
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      4005,
+      4633,
+      6664
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Gangplank",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 5,
+    "winrate": 60.000004,
+    "otp_games": 4,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8992,
+        8275,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8444,
+        8451
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3508,
+      6676,
+      3033
+    ],
+    "situational": [
+      3036,
+      6673,
+      3031
+    ]
+  },
+  {
+    "champion_key": "Gangplank",
+    "role": "mid",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 1,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8021,
+        9101,
+        9105,
+        8017
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8242,
+        8444
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3174
+    ],
+    "core": [
+      3508,
+      3036
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Gnar",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 7,
+    "winrate": 28.57143,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9101,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8451
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3078,
+      3071,
+      3053
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Gragas",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8345
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      6657
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Graves",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8128,
+        8143,
+        8140,
+        8135
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9104,
+        9111
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3142,
+      3036,
+      6676
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Gwen",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8275,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8444,
+        8242
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3115
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Hecarim",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 5,
+    "winrate": 60.000004,
+    "otp_games": 0,
+    "summoner_spells": [
+      6,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8275,
+        8234,
+        8232
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9111,
+        9105
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3161,
+      6333,
+      3190
+    ],
+    "situational": [
+      3156,
+      2517
+    ]
+  },
+  {
+    "champion_key": "Irelia",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 0.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8313,
+        8316
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3091,
+      3153,
+      6333
+    ],
+    "situational": [
+      3181
+    ]
+  },
+  {
+    "champion_key": "Irelia",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3168
+    ],
+    "core": [
+      3153,
+      3156,
+      6333
+    ],
+    "situational": [
+      6672
+    ]
+  },
+  {
+    "champion_key": "JarvanIV",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 7,
+    "winrate": 57.14286,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3071,
+      6333,
+      3026
+    ],
+    "situational": [
+      3050,
+      3161
+    ]
+  },
+  {
+    "champion_key": "Jax",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8446,
+        8444,
+        8242
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8345,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3078,
+      3157,
+      3073
+    ],
+    "situational": [
+      6610
+    ]
+  },
+  {
+    "champion_key": "Jayce",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 7,
+    "winrate": 57.14286,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8300,
+      "primary_perks": [
+        8369,
+        8321,
+        8313,
+        8347
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      6699,
+      2520,
+      3142
+    ],
+    "situational": [
+      3814,
+      3036
+    ]
+  },
+  {
+    "champion_key": "Jayce",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8226,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8345,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      3142,
+      2520,
+      3036
+    ],
+    "situational": [
+      3161,
+      6699,
+      3814
+    ]
+  },
+  {
+    "champion_key": "Jayce",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8226,
+        8233,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8313,
+        8347
+      ],
+      "stat_shards": [
+        5008,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      6694,
+      6699,
+      3142
+    ],
+    "situational": [
+      2520
+    ]
+  },
+  {
+    "champion_key": "Jhin",
+    "role": "bot",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 20,
+    "winrate": 45.0,
+    "otp_games": 4,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8021,
+        8009,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8316
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      3142,
+      3094,
+      3095
+    ],
+    "situational": [
+      3031,
+      3036,
+      3046,
+      6676,
+      6697
+    ]
+  },
+  {
+    "champion_key": "KSante",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 100.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8401,
+        8444,
+        8242
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8345
+      ],
+      "stat_shards": [
+        5005,
+        5001,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      6662,
+      3065,
+      4401
+    ],
+    "situational": [
+      2502,
+      6665
+    ]
+  },
+  {
+    "champion_key": "Kaisa",
+    "role": "bot",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 7,
+    "winrate": 85.71429,
+    "otp_games": 2,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9111,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      6672,
+      3124,
+      3157
+    ],
+    "situational": [
+      3115,
+      3302,
+      3089,
+      2512,
+      3031
+    ]
+  },
+  {
+    "champion_key": "Kalista",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      21
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9111,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8401,
+        8473
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3087,
+      3124,
+      3302
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Karma",
+    "role": "support",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 11,
+    "winrate": 54.545456,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8275,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8304
+      ],
+      "stat_shards": [
+        5007,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      6620,
+      6617,
+      6621
+    ],
+    "situational": [
+      3107,
+      3222,
+      3165,
+      2065
+    ]
+  },
+  {
+    "champion_key": "Karthus",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8128,
+        8126,
+        8137,
+        8135
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        8009,
+        8299
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3020
+    ],
+    "core": [
+      2503,
+      6653
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Katarina",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8105
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3168
+    ],
+    "core": [
+      3302,
+      6672,
+      3073
+    ],
+    "situational": [
+      6631
+    ]
+  },
+  {
+    "champion_key": "Kayle",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8005,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8234,
+        8236
+      ],
+      "stat_shards": [
+        5008,
+        5010,
+        5013
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3175
+    ],
+    "core": [
+      3115,
+      2510,
+      3089
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Kennen",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8139,
+        8137,
+        8106
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8313,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3020
+    ],
+    "core": [
+      4645,
+      3157,
+      3146
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Kindred",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8005,
+        9111,
+        9104,
+        8014
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8135
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      6676,
+      3036,
+      3078
+    ],
+    "situational": [
+      6672,
+      3026,
+      2523,
+      3033
+    ]
+  },
+  {
+    "champion_key": "Leblanc",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 5,
+    "winrate": 60.000004,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8137,
+        8135
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8226,
+        8237
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3175
+    ],
+    "core": [
+      4645,
+      6655,
+      2503
+    ],
+    "situational": [
+      3157
+    ]
+  },
+  {
+    "champion_key": "LeeSin",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 14,
+    "winrate": 35.714287,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3071,
+      6692,
+      6333
+    ],
+    "situational": [
+      3026,
+      3156,
+      6698
+    ]
+  },
+  {
+    "champion_key": "Leona",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8439,
+        8463,
+        8473,
+        8242
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8306,
+        8347
+      ],
+      "stat_shards": [
+        5007,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3109,
+      3190,
+      3050
+    ],
+    "situational": [
+      3075
+    ]
+  },
+  {
+    "champion_key": "Lissandra",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 75.0,
+    "otp_games": 3,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8139,
+        8140,
+        8106
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8226,
+        8237
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      4005,
+      3157,
+      3152
+    ],
+    "situational": [
+      2503
+    ]
+  },
+  {
+    "champion_key": "Lissandra",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 33.333336,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8126,
+        8137,
+        8106
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8446
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3175
+    ],
+    "core": [
+      3152,
+      2503,
+      3089
+    ],
+    "situational": [
+      3157,
+      3118
+    ]
+  },
+  {
+    "champion_key": "Locke",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 5,
+    "winrate": 40.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8275,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8105,
+        8143
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3173
+    ],
+    "core": [
+      3100,
+      4646,
+      3157
+    ],
+    "situational": [
+      4645,
+      3135,
+      3089
+    ]
+  },
+  {
+    "champion_key": "Locke",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8128,
+        8143,
+        8137,
+        8135
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3089,
+      3157,
+      4645
+    ],
+    "situational": [
+      3100
+    ]
+  },
+  {
+    "champion_key": "Locke",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8226,
+        8233,
+        8237
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8105
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3020
+    ],
+    "core": [
+      3100
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Lucian",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 33.333336,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      21
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8005,
+        8009,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3508,
+      3036,
+      6675
+    ],
+    "situational": [
+      3031,
+      6672
+    ]
+  },
+  {
+    "champion_key": "Lulu",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8214,
+        8275,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8304
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3504,
+      6617
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Malphite",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8345,
+        8347
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3050,
+      3110,
+      6664
+    ],
+    "situational": [
+      3118
+    ]
+  },
+  {
+    "champion_key": "Malzahar",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8992,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      2503,
+      3116
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Maokai",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8439,
+        8463,
+        8473,
+        8451
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8306,
+        8347
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      3109
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Milio",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8214,
+        8275,
+        8210,
+        8232
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5007,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      6620,
+      6617,
+      2065
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "MissFortune",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      21
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8005,
+        8009,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8313
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3072,
+      6676,
+      3036
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Naafiri",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 7,
+    "winrate": 42.857143,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9105,
+        8014
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3071,
+      6699,
+      6333
+    ],
+    "situational": [
+      3156,
+      2517,
+      6692,
+      3026,
+      3814
+    ]
+  },
+  {
+    "champion_key": "Naafiri",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8226,
+        8210
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      6692,
+      3814,
+      6694
+    ],
+    "situational": [
+      2517,
+      6333
+    ]
+  },
+  {
+    "champion_key": "Nautilus",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 17,
+    "winrate": 47.058823,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8439,
+        8401,
+        8473,
+        8242
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3190,
+      3109,
+      3050
+    ],
+    "situational": [
+      3222,
+      3110,
+      2525
+    ]
+  },
+  {
+    "champion_key": "Neeko",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8275,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3152,
+      3110
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Nidalee",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 100.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8128,
+        8143,
+        8137,
+        8135
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9111,
+        9105
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3020
+    ],
+    "core": [
+      3152,
+      3100,
+      3157
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Nocturne",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8014
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8106
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3073,
+      6631,
+      6333
+    ],
+    "situational": [
+      3156
+    ]
+  },
+  {
+    "champion_key": "Olaf",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 7,
+    "winrate": 42.857143,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8275,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8345,
+        8410
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      6631,
+      3073,
+      6333
+    ],
+    "situational": [
+      3074,
+      3156
+    ]
+  },
+  {
+    "champion_key": "Orianna",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 8,
+    "winrate": 37.5,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        8017,
+        8009
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      2503,
+      3152,
+      6655
+    ],
+    "situational": [
+      3089,
+      3135,
+      4629,
+      4645,
+      6657
+    ]
+  },
+  {
+    "champion_key": "Orianna",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8451
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      4645,
+      6655
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Pantheon",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 25.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8140,
+        8135
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9111,
+        8017
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      6697,
+      6699,
+      3026
+    ],
+    "situational": [
+      3142,
+      2520
+    ]
+  },
+  {
+    "champion_key": "Pantheon",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9105,
+        8014
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8304
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3071,
+      3161,
+      2517
+    ],
+    "situational": [
+      6333,
+      3026
+    ]
+  },
+  {
+    "champion_key": "Pantheon",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9105,
+        8014
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8105
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3071,
+      3142,
+      6692
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Pantheon",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8137,
+        8135
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8321
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      6695,
+      3142
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Poppy",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 75.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8439,
+        8463,
+        8473,
+        8242
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8306
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3190,
+      3109,
+      3222
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Poppy",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8401,
+        8444,
+        8451
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        8009,
+        8299
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      6610
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Pyke",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        9923,
+        8143,
+        8137,
+        8135
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8304
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3110,
+      3222,
+      3179
+    ],
+    "situational": [
+      6699
+    ]
+  },
+  {
+    "champion_key": "Qiyana",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 10,
+    "winrate": 70.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8300,
+      "primary_perks": [
+        8369,
+        8321,
+        8313,
+        8347
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8135
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      2520,
+      3179,
+      3814
+    ],
+    "situational": [
+      6699,
+      3033,
+      3036,
+      3156,
+      6695
+    ]
+  },
+  {
+    "champion_key": "Qiyana",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8135
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3168
+    ],
+    "core": [
+      6697
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Quinn",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8005,
+        9101,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8444,
+        8451
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3006
+    ],
+    "core": [
+      6676,
+      6672
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Rakan",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 25.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8465,
+        8401,
+        8473,
+        8242
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8141,
+        8106
+      ],
+      "stat_shards": [
+        5007,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3050,
+      3190,
+      3109
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Rell",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 66.66667,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8439,
+        8401,
+        8473,
+        8242
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8304
+      ],
+      "stat_shards": [
+        5007,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      3109,
+      3050,
+      2524
+    ],
+    "situational": [
+      3190
+    ]
+  },
+  {
+    "champion_key": "Renata",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8465,
+        8401,
+        8473,
+        8242
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3109,
+      3222
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Renekton",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 66.66667,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9101,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8453
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3161,
+      6692,
+      6333
+    ],
+    "situational": [
+      3065,
+      3053
+    ]
+  },
+  {
+    "champion_key": "Rengar",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 66.66667,
+    "otp_games": 3,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8021,
+        9111,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8106
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3179,
+      3814,
+      3036
+    ],
+    "situational": [
+      6695
+    ]
+  },
+  {
+    "champion_key": "Rengar",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8021,
+        9101,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8106
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3742,
+      3074
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Rumble",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8275,
+        8233,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8242
+      ],
+      "stat_shards": [
+        5007,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3157,
+      6653,
+      8010
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Shyvana",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8005,
+        9111,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8410
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3073
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Sion",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      6,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8401,
+        8429,
+        8451
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8410,
+        8304
+      ],
+      "stat_shards": [
+        5007,
+        5001,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      2502,
+      2501,
+      3068
+    ],
+    "situational": [
+      3065
+    ]
+  },
+  {
+    "champion_key": "Sivir",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      21
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9111,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      6675,
+      3031,
+      3508
+    ],
+    "situational": [
+      3033,
+      6676
+    ]
+  },
+  {
+    "champion_key": "Skarner",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        9923,
+        8126,
+        8141,
+        8105
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8345
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      8020,
+      3050,
+      3748
+    ],
+    "situational": [
+      3109,
+      3073
+    ]
+  },
+  {
+    "champion_key": "Smolder",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      21
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8992,
+        8275,
+        8234,
+        8236
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8316,
+        8304
+      ],
+      "stat_shards": [
+        5008,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3508
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Swain",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        8017,
+        8009
+      ],
+      "stat_shards": [
+        5007,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      6653,
+      2503
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Sylas",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8137,
+        8106
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8444,
+        8242
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3173
+    ],
+    "core": [
+      3152
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Sylas",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9105,
+        8299
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8321
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3152,
+      4633
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Sylas",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8141,
+        8135
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8306,
+        8347
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3152
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Syndra",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 7,
+    "winrate": 71.42857,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      2503,
+      3152,
+      3137
+    ],
+    "situational": [
+      6655,
+      3157,
+      3089,
+      6653
+    ]
+  },
+  {
+    "champion_key": "Syndra",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8313,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      2503,
+      3152,
+      3137
+    ],
+    "situational": [
+      4005,
+      4628
+    ]
+  },
+  {
+    "champion_key": "Taliyah",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 7,
+    "winrate": 57.14286,
+    "otp_games": 4,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8128,
+        8126,
+        8137,
+        8135
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8014
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3020
+    ],
+    "core": [
+      2503,
+      4645,
+      3135
+    ],
+    "situational": [
+      3157,
+      3089,
+      3102,
+      8010,
+      6653
+    ]
+  },
+  {
+    "champion_key": "Taliyah",
+    "role": "mid",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 33.333336,
+    "otp_games": 1,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8214,
+        8226,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8451
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      2503,
+      3116,
+      6653
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Taliyah",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8226,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      2503,
+      3152,
+      3116
+    ],
+    "situational": [
+      4645
+    ]
+  },
+  {
+    "champion_key": "Talon",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 25.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8300,
+      "primary_perks": [
+        8369,
+        8321,
+        8313,
+        8347
+      ],
+      "sub_style_id": 8100,
+      "secondary_perks": [
+        8143,
+        8135
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      3814,
+      3179,
+      6697
+    ],
+    "situational": [
+      3142,
+      6696,
+      6699,
+      6695
+    ]
+  },
+  {
+    "champion_key": "Taric",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8300,
+      "primary_perks": [
+        8351,
+        8304,
+        8345,
+        8347
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8453
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3222,
+      3050
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Thresh",
+    "role": "support",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8439,
+        8463,
+        8473,
+        8242
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8345,
+        8347
+      ],
+      "stat_shards": [
+        5008,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      3109,
+      3190,
+      3050
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Tristana",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9111,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8446,
+        8444
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      2523,
+      3032
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Trundle",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8242
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3074,
+      3078
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "TwistedFate",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8451
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3173
+    ],
+    "core": [
+      6657,
+      3100,
+      3094
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "TwistedFate",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8242
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3100,
+      6657
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "TwistedFate",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9101,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8275,
+        8234
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3006
+    ],
+    "core": [
+      6672
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Varus",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8005,
+        9101,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8313
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      2510,
+      3087
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Velkoz",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8313,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3170
+    ],
+    "core": [
+      2065,
+      4628,
+      3157
+    ],
+    "situational": [
+      3089
+    ]
+  },
+  {
+    "champion_key": "Velkoz",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3089,
+      2065,
+      4645
+    ],
+    "situational": [
+      3135,
+      4628
+    ]
+  },
+  {
+    "champion_key": "Vex",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8226,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      2503,
+      3152
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Vi",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 33.333336,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8304
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3078,
+      3071,
+      6333
+    ],
+    "situational": [
+      3026
+    ]
+  },
+  {
+    "champion_key": "Viego",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 33.333336,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8014
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8321
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      6676,
+      6672,
+      3033
+    ],
+    "situational": [
+      6673,
+      3143
+    ]
+  },
+  {
+    "champion_key": "Viego",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8143,
+        8140,
+        8135
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9104,
+        8299
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3036,
+      6673
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Viktor",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8992,
+        8226,
+        8234,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5005,
+        5010,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3173
+    ],
+    "core": [
+      2503
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Vladimir",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      6
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8230,
+        8275,
+        8210,
+        8236
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8299
+      ],
+      "stat_shards": [
+        5007,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3158
+    ],
+    "core": [
+      4629,
+      3089
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Volibear",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8401,
+        8444,
+        8453
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8275,
+        8210
+      ],
+      "stat_shards": [
+        5007,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3009
+    ],
+    "core": [
+      6675,
+      3071
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Warwick",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 5,
+    "winrate": 80.0,
+    "otp_games": 5,
+    "summoner_spells": [
+      4,
+      21
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        8009,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8444,
+        8453
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3053,
+      6631,
+      6672
+    ],
+    "situational": [
+      3073
+    ]
+  },
+  {
+    "champion_key": "Xayah",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        8009,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3031,
+      3032,
+      3036
+    ],
+    "situational": [
+      6675,
+      3095
+    ]
+  },
+  {
+    "champion_key": "Xerath",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8345
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      6653,
+      3137,
+      2503
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Xerath",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8229,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      6655
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "XinZhao",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 33.333336,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8010,
+        9111,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8304,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3111
+    ],
+    "core": [
+      3748,
+      3071,
+      2504
+    ],
+    "situational": [
+      3026,
+      6333
+    ]
+  },
+  {
+    "champion_key": "Yasuo",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8451
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3006
+    ],
+    "core": [
+      3153,
+      6673,
+      3036
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Yone",
+    "role": "mid",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 4,
+    "winrate": 75.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8021,
+        9101,
+        9104,
+        8017
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8444,
+        8451
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      6673,
+      3153,
+      3031
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Yone",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 3,
+    "winrate": 33.333336,
+    "otp_games": 0,
+    "summoner_spells": [
+      3,
+      4
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9111,
+        9104,
+        8299
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8401,
+        8473
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5001
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3006
+    ],
+    "core": [
+      6673,
+      3153,
+      3031
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Yunara",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 7,
+    "winrate": 57.14286,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      21
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9111,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8401,
+        8473
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3006
+    ],
+    "core": [
+      6672,
+      3085,
+      2523
+    ],
+    "situational": [
+      3031,
+      3036,
+      3032,
+      3026
+    ]
+  },
+  {
+    "champion_key": "Yuumi",
+    "role": "support",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      3,
+      7
+    ],
+    "runes": {
+      "primary_style_id": 8200,
+      "primary_perks": [
+        8214,
+        8226,
+        8210,
+        8237
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8463,
+        8453
+      ],
+      "stat_shards": [
+        5007,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3504,
+      6617,
+      3222
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Zaahen",
+    "role": "top",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 100.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8446,
+        8444,
+        8453
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8347,
+        8345
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      6333,
+      6631,
+      2517
+    ],
+    "situational": [
+      3078
+    ]
+  },
+  {
+    "champion_key": "Zac",
+    "role": "top",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      12
+    ],
+    "runes": {
+      "primary_style_id": 8400,
+      "primary_perks": [
+        8437,
+        8446,
+        8444,
+        8453
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8299
+      ],
+      "stat_shards": [
+        5005,
+        5001,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3047
+    ],
+    "core": [
+      3068,
+      6662,
+      3157
+    ],
+    "situational": [
+      3065
+    ]
+  },
+  {
+    "champion_key": "Zed",
+    "role": "mid",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 2,
+    "winrate": 50.0,
+    "otp_games": 2,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8139,
+        8137,
+        8106
+      ],
+      "sub_style_id": 8400,
+      "secondary_perks": [
+        8473,
+        8451
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      6676,
+      6699,
+      3508
+    ],
+    "situational": [
+      6696,
+      6694
+    ]
+  },
+  {
+    "champion_key": "Zeri",
+    "role": "bot",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 6,
+    "winrate": 50.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      21
+    ],
+    "runes": {
+      "primary_style_id": 8000,
+      "primary_perks": [
+        8008,
+        9111,
+        9103,
+        8017
+      ],
+      "sub_style_id": 8300,
+      "secondary_perks": [
+        8321,
+        8347
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      3085,
+      3032,
+      3031
+    ],
+    "situational": [
+      3095,
+      2523,
+      3033,
+      3026,
+      2512
+    ]
+  },
+  {
+    "champion_key": "Zoe",
+    "role": "mid",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 6,
+    "winrate": 50.0,
+    "otp_games": 6,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8139,
+        8140,
+        8105
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8237,
+        8275
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3171
+    ],
+    "core": [
+      6655,
+      3100,
+      3102
+    ],
+    "situational": [
+      4645,
+      3152,
+      2503
+    ]
+  },
+  {
+    "champion_key": "Zoe",
+    "role": "bot",
+    "archetype_label": "Meta High Elo + OTP",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 1,
+    "summoner_spells": [
+      4,
+      14
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8139,
+        8137,
+        8105
+      ],
+      "sub_style_id": 8200,
+      "secondary_perks": [
+        8237,
+        8275
+      ],
+      "stat_shards": [
+        5005,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": null,
+    "core": [
+      2503
+    ],
+    "situational": []
+  },
+  {
+    "champion_key": "Zyra",
+    "role": "jungle",
+    "archetype_label": "Meta High Elo",
+    "patch": "16.24",
+    "region": "kr",
+    "games": 1,
+    "winrate": 0.0,
+    "otp_games": 0,
+    "summoner_spells": [
+      4,
+      11
+    ],
+    "runes": {
+      "primary_style_id": 8100,
+      "primary_perks": [
+        8112,
+        8126,
+        8137,
+        8106
+      ],
+      "sub_style_id": 8000,
+      "secondary_perks": [
+        9105,
+        8017
+      ],
+      "stat_shards": [
+        5008,
+        5008,
+        5011
+      ]
+    },
+    "starters": null,
+    "boots": [
+      3020
+    ],
+    "core": [
+      6653
+    ],
+    "situational": []
+  }
+]

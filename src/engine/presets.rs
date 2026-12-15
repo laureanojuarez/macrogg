@@ -1,5 +1,5 @@
 use crate::engine::types::{DamageKind, Role, RunePageRecommendation};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
@@ -30,11 +30,23 @@ pub struct PresetBuild {
     pub situational_items: Vec<u32>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExternalBuildEntry {
     pub champion_key: String,
     pub role: Option<Role>,
     pub archetype_label: Option<String>,
+    #[serde(default)]
+    pub patch: Option<String>,
+    #[serde(default)]
+    pub region: Option<String>,
+    #[serde(default)]
+    pub games: Option<u32>,
+    #[serde(default)]
+    pub winrate: Option<f32>,
+    #[serde(default)]
+    pub otp_games: Option<u32>,
+    #[serde(default)]
+    pub summoner_spells: Option<[u32; 2]>,
     pub runes: RunePageRecommendation,
     pub starters: Option<Vec<u32>>,
     pub boots: Option<Vec<u32>>,
@@ -51,6 +63,15 @@ pub struct ExternalBuildStore {
 impl ExternalBuildStore {
     pub fn load_default() -> Self {
         let mut candidates = vec![PathBuf::from("data/builds.json")];
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                candidates.push(dir.join("data").join("builds.json"));
+                // Also support running directly from target/release/macrogg.exe or target/debug/macrogg.exe
+                if let Some(root) = dir.parent().and_then(|p| p.parent()) {
+                    candidates.push(root.join("data").join("builds.json"));
+                }
+            }
+        }
         if let Ok(local) = std::env::var("LOCALAPPDATA") {
             candidates.push(PathBuf::from(local).join("macrogg").join("builds.json"));
         }

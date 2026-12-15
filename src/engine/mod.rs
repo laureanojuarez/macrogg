@@ -68,45 +68,65 @@ impl RecommendationEngine {
             .unwrap_or_else(|| champ_name.clone());
 
         // 1. Base recommendation: external builds.json > built-in curated preset > smart archetype fallback
-        let (mut runes, damage_kind, archetype_label, source_label, mut default_boots, mut core_ids, mut sit_ids, custom_starters) =
-            if let Some(ext) = self.external.find(&champ_key, role) {
-                let dk = infer_damage_kind(champ, role);
-                (
-                    ext.runes.clone(),
-                    dk,
-                    ext.archetype_label
-                        .clone()
-                        .unwrap_or_else(|| "Build personalizada".to_string()),
-                    "builds.json".to_string(),
-                    ext.boots.as_ref().and_then(|b| b.first().copied()).unwrap_or(3047),
-                    ext.core.clone(),
-                    ext.situational.clone(),
-                    ext.starters.clone(),
-                )
-            } else if let Some(preset) = builtin_preset(&champ_key, role) {
-                (
-                    preset.runes,
-                    preset.damage_kind,
-                    preset.archetype_label.to_string(),
-                    "Preset curado".to_string(),
-                    preset.default_boots,
-                    preset.core_items,
-                    preset.situational_items,
-                    None,
-                )
-            } else {
-                let fallback = generate_archetype_build(champ, role);
-                (
-                    fallback.runes,
-                    fallback.damage_kind,
-                    fallback.archetype_label.to_string(),
-                    "Motor adaptativo".to_string(),
-                    fallback.default_boots,
-                    fallback.core_items,
-                    fallback.situational_items,
-                    None,
-                )
+        let (
+            mut runes,
+            damage_kind,
+            archetype_label,
+            source_label,
+            meta_stats_label,
+            mut default_boots,
+            mut core_ids,
+            mut sit_ids,
+            custom_starters,
+        ) = if let Some(ext) = self.external.find(&champ_key, role) {
+            let dk = infer_damage_kind(champ, role);
+            let stats_badge = format_meta_stats(ext);
+            let src = match (&ext.region, &ext.patch) {
+                (Some(r), Some(p)) => format!("Riot API ({} · {})", r.to_uppercase(), p),
+                _ => "builds.json".to_string(),
             };
+            (
+                ext.runes.clone(),
+                dk,
+                ext.archetype_label
+                    .clone()
+                    .unwrap_or_else(|| "Meta High Elo / OTP".to_string()),
+                src,
+                stats_badge,
+                ext.boots
+                    .as_ref()
+                    .and_then(|b| b.first().copied())
+                    .unwrap_or(3047),
+                ext.core.clone(),
+                ext.situational.clone(),
+                ext.starters.clone(),
+            )
+        } else if let Some(preset) = builtin_preset(&champ_key, role) {
+            (
+                preset.runes,
+                preset.damage_kind,
+                preset.archetype_label.to_string(),
+                "Preset curado".to_string(),
+                None,
+                preset.default_boots,
+                preset.core_items,
+                preset.situational_items,
+                None,
+            )
+        } else {
+            let fallback = generate_archetype_build(champ, role);
+            (
+                fallback.runes,
+                fallback.damage_kind,
+                fallback.archetype_label.to_string(),
+                "Motor adaptativo".to_string(),
+                None,
+                fallback.default_boots,
+                fallback.core_items,
+                fallback.situational_items,
+                None,
+            )
+        };
 
         // 2. Role-aware starter items
         let starters = if let Some(custom) = custom_starters {
@@ -262,10 +282,12 @@ impl RecommendationEngine {
 
         BuildRecommendation {
             champion_id: champ_id,
+            champion_key: champ_key,
             champion_name: champ_name,
             role,
             archetype_label,
             source_label,
+            meta_stats_label,
             runes,
             starters,
             boots: boots_list,
@@ -275,6 +297,24 @@ impl RecommendationEngine {
             enemy_profile_summary,
         }
     }
+}
+
+fn format_meta_stats(ext: &presets::ExternalBuildEntry) -> Option<String> {
+    let games = ext.games?;
+    let mut parts = Vec::new();
+    if let Some(wr) = ext.winrate {
+        parts.push(format!("{:.1}% WR", wr));
+    }
+    if let Some(otp) = ext.otp_games {
+        if otp > 0 {
+            parts.push(format!("{} partidas ({} OTP)", games, otp));
+        } else {
+            parts.push(format!("{} partidas", games));
+        }
+    } else {
+        parts.push(format!("{} partidas", games));
+    }
+    Some(parts.join(" · "))
 }
 
 fn sanitize_runes(catalog: &GameCatalog, runes: &mut RunePageRecommendation) {

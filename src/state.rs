@@ -1,6 +1,6 @@
-use crate::ddragon::GameCatalog;
-use crate::engine::types::{BuildRecommendation, Role};
-use crate::lcu::SummonerProfile;
+use macrogg::ddragon::GameCatalog;
+use macrogg::engine::types::{BuildRecommendation, Role};
+use macrogg::lcu::SummonerProfile;
 use std::collections::VecDeque;
 
 const MAX_LOGS: usize = 12;

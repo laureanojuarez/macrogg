@@ -1,11 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod ddragon;
-mod engine;
-mod lcu;
 mod state;
 mod ui;
 
+use macrogg::{ddragon, engine, lcu};
 use engine::types::Role;
 use engine::RecommendationEngine;
 use lcu::{item_sets, lockfile, runes, LcuClient};

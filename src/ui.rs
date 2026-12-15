@@ -1,8 +1,8 @@
-use crate::ddragon::GameCatalog;
-use crate::engine::types::{ItemEntry, Role};
-use crate::lcu::format_gameflow_phase;
 use crate::state::{AppSettings, AppState, WorkerCommand};
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2, ViewportCommand};
+use macrogg::ddragon::GameCatalog;
+use macrogg::engine::types::{ItemEntry, Role};
+use macrogg::lcu::format_gameflow_phase;
 use std::sync::{Arc, RwLock};
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -278,15 +278,38 @@ impl eframe::App for MacroGgApp {
                                                 .size(16.0)
                                                 .color(Color32::from_rgb(100, 185, 255)),
                                         );
+                                        if ui
+                                            .small_button("OneTricks ↗")
+                                            .on_hover_text(
+                                                "Abrir builds OTP de este campeón en onetricks.gg",
+                                            )
+                                            .clicked()
+                                        {
+                                            let url = format!(
+                                                "https://www.onetricks.gg/es/champions/builds/{}",
+                                                rec.champion_key
+                                            );
+                                            ctx.open_url(egui::OpenUrl::new_tab(url));
+                                        }
                                     });
-                                    ui.label(
-                                        RichText::new(format!(
-                                            "{}  |  Fuente: {}",
-                                            rec.archetype_label, rec.source_label
-                                        ))
-                                        .size(12.0)
-                                        .color(Color32::from_rgb(155, 165, 182)),
-                                    );
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "{}  |  {}",
+                                                rec.archetype_label, rec.source_label
+                                            ))
+                                            .size(12.0)
+                                            .color(Color32::from_rgb(155, 165, 182)),
+                                        );
+                                        if let Some(ref stats) = rec.meta_stats_label {
+                                            ui.label(
+                                                RichText::new(format!("· {}", stats))
+                                                    .strong()
+                                                    .size(12.0)
+                                                    .color(Color32::from_rgb(110, 215, 145)),
+                                            );
+                                        }
+                                    });
                                 });
 
                                 ui.with_layout(
@@ -523,7 +546,7 @@ impl MacroGgApp {
 
                 if edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                     if let Some(first) = matches.first() {
-                        let role = crate::engine::RecommendationEngine::infer_default_role(first);
+                        let role = macrogg::engine::RecommendationEngine::infer_default_role(first);
                         self.selected_role = role;
                         let _ = self.tx.send(WorkerCommand::SelectManualChampion {
                             champ_id: first.id,
@@ -535,7 +558,7 @@ impl MacroGgApp {
 
                 for champ in matches {
                     if ui.small_button(&champ.name).clicked() {
-                        let role = crate::engine::RecommendationEngine::infer_default_role(champ);
+                        let role = macrogg::engine::RecommendationEngine::infer_default_role(champ);
                         self.selected_role = role;
                         let _ = self.tx.send(WorkerCommand::SelectManualChampion {
                             champ_id: champ.id,

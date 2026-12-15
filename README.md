@@ -27,9 +27,27 @@ cargo test
 # Ejecutar en desarrollo
 cargo run
 
-# Compilar ejecutable optimizado (target\release\macrogg.exe)
+# Compilar ejecutables optimizados (macrogg.exe + macrogg_sync.exe)
 cargo build --release
 ```
+
+## Sincronizar builds reales del meta & OTP (Riot API)
+
+`macrogg_sync` recolecta partidas reales de **Challenger / Grandmaster / Master** del parche actual usando tu Riot API Key, detecta **OTPs** (ponderándolos x2.5) y actualiza automáticamente `data/builds.json`:
+
+1. Creá un archivo `.env` en la raíz del proyecto (ignorado por git) con tu clave:
+   ```env
+   RIOT_API_KEY=RGAPI-tu-clave-aca
+   ```
+2. Corré el sincronizador (respeta automáticamente los límites de la Development API Key de Riot):
+   ```powershell
+   # Ejemplo: 60 partidas únicas de Challenger KR (~600 muestras en ~1.5 min)
+   cargo run --release --bin macrogg_sync -- --region kr --matches 60
+
+   # Podés acumular también de EUW o LAS (se fusionan automáticamente)
+   cargo run --release --bin macrogg_sync -- --region la2 --matches 40
+   ```
+3. En **Macro.gg**, tocá **Recargar builds.json** (o reabrí la app) para ver los winrates, partidas OTP y builds reales al instante.
 
 ## Estructura del proyecto
 

@@ -25,6 +25,30 @@ pub struct ItemInfo {
     pub gold_total: u32,
     pub purchasable: bool,
     pub maps_sr: bool,
+    pub tags: Vec<String>,
+    pub into: Vec<String>,
+}
+
+impl ItemInfo {
+    pub fn is_boots(&self) -> bool {
+        self.tags.iter().any(|t| t.eq_ignore_ascii_case("Boots")) && self.gold_total >= 900
+    }
+
+    pub fn is_completed_legendary(&self) -> bool {
+        if !self.purchasable || !self.maps_sr || self.is_boots() {
+            return false;
+        }
+        let is_consumable_or_trinket = self.tags.iter().any(|t| {
+            t.eq_ignore_ascii_case("Consumable")
+                || t.eq_ignore_ascii_case("Trinket")
+                || t.eq_ignore_ascii_case("Lane")
+                || t.eq_ignore_ascii_case("Jungle")
+        });
+        if is_consumable_or_trinket {
+            return false;
+        }
+        self.into.is_empty() && self.gold_total >= 2100
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -63,6 +87,25 @@ impl GameCatalog {
 
     pub fn item_gold(&self, id: u32) -> Option<u32> {
         self.items.get(&id).map(|i| i.gold_total).filter(|&g| g > 0)
+    }
+
+    pub fn is_boots_item(&self, id: u32) -> bool {
+        self.items.get(&id).map(|i| i.is_boots()).unwrap_or(false)
+    }
+
+    pub fn is_completed_item(&self, id: u32) -> bool {
+        self.items
+            .get(&id)
+            .map(|i| i.is_completed_legendary())
+            .unwrap_or(false)
+    }
+
+    pub fn patch_major_minor(&self) -> String {
+        let mut parts = self.patch.split('.');
+        match (parts.next(), parts.next()) {
+            (Some(a), Some(b)) => format!("{}.{}", a, b),
+            _ => self.patch.clone(),
+        }
     }
 
     pub fn rune_name(&self, id: i64) -> String {
@@ -328,6 +371,10 @@ struct DDragonItem {
     gold: DDragonGold,
     #[serde(default)]
     maps: HashMap<String, bool>,
+    #[serde(default)]
+    tags: Vec<String>,
+    #[serde(default)]
+    into: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -400,6 +447,8 @@ fn parse_catalog(
                     gold_total: item.gold.total,
                     purchasable: item.gold.purchasable,
                     maps_sr,
+                    tags: item.tags,
+                    into: item.into,
                 },
             );
         }

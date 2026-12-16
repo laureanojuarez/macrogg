@@ -17,11 +17,7 @@ impl CatalogProvider for DataDragonCatalogProvider {
 }
 
 fn cache_root() -> PathBuf {
-    if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
-        PathBuf::from(local_app_data).join("macrogg").join("cache")
-    } else {
-        PathBuf::from("cache")
-    }
+    crate::infrastructure::paths::app_cache_dir()
 }
 
 pub async fn load_catalog() -> Result<GameCatalog, String> {

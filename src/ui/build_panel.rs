@@ -1,129 +1,192 @@
 use crate::ui::icons::IconCache;
 use crate::ui::theme::{
-    card_frame, render_icon_box, ACCENT_CYAN, ACCENT_GOLD, BORDER_SUBTLE, TEXT_MUTED,
+    accent_cyan, accent_gold, border_subtle, card_frame, icon_box, text_muted, text_secondary,
 };
-use eframe::egui::{self, Color32, RichText};
+use gpui::{AnyElement, Div, FontWeight, Hsla, ParentElement, SharedString, Styled, div, px, rgb};
 use macrogg::domain::catalog::GameCatalog;
 use macrogg::domain::models::{BuildRecommendation, ItemEntry};
 
 pub fn render_build_panel(
-    ui: &mut egui::Ui,
-    ctx: &egui::Context,
     icons: &mut IconCache,
     rec: &BuildRecommendation,
     catalog: &GameCatalog,
-) {
-    card_frame(ui, "BUILD RECOMENDADA", |ui| {
-        if !rec.core.is_empty() {
-            ui.label(
-                RichText::new("Core Build (en orden)")
-                    .strong()
-                    .size(12.0)
-                    .color(ACCENT_GOLD),
-            );
-            ui.add_space(4.0);
-            ui.horizontal_wrapped(|ui| {
-                for (idx, item) in rec.core.iter().enumerate() {
-                    if idx > 0 {
-                        ui.label(RichText::new("→").strong().size(16.0).color(TEXT_MUTED));
-                    }
-                    render_item_tile(ui, ctx, icons, item, catalog, 42.0, ACCENT_GOLD);
-                }
-            });
-            ui.add_space(3.0);
-            for (idx, item) in rec.core.iter().enumerate() {
-                let gold = catalog
-                    .item_gold(item.id)
-                    .map(|g| format!(" ({}g)", g))
-                    .unwrap_or_default();
-                ui.label(
-                    RichText::new(format!("{}. {}{}", idx + 1, catalog.item_name(item.id), gold))
-                        .size(11.8)
-                        .color(Color32::from_rgb(218, 226, 238)),
+) -> Div {
+    let mut body = div().flex().flex_col().w_full().gap(px(10.0));
+
+    if !rec.core.is_empty() {
+        let mut core_icons = div().flex().flex_wrap().items_center().gap(px(6.0));
+        for (idx, item) in rec.core.iter().enumerate() {
+            if idx > 0 {
+                core_icons = core_icons.child(
+                    div()
+                        .text_size(px(16.0))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(text_muted())
+                        .child("→"),
                 );
             }
-            ui.add_space(10.0);
+            core_icons = core_icons.child(render_item_tile(
+                format!("core-item-{}-{}", idx, item.id),
+                icons,
+                item,
+                catalog,
+                42.0,
+                accent_gold(),
+            ));
         }
 
-        ui.horizontal_top(|ui| {
-            if !rec.starters.is_empty() {
-                ui.vertical(|ui| {
-                    ui.label(
-                        RichText::new("Inicio")
-                            .strong()
-                            .size(11.8)
-                            .color(ACCENT_CYAN),
-                    );
-                    ui.add_space(3.0);
-                    ui.horizontal(|ui| {
-                        for item in &rec.starters {
-                            render_item_tile(ui, ctx, icons, item, catalog, 34.0, BORDER_SUBTLE);
-                        }
-                    });
-                });
-            }
-
-            if !rec.boots.is_empty() {
-                ui.add_space(14.0);
-                ui.vertical(|ui| {
-                    ui.label(
-                        RichText::new("Botas")
-                            .strong()
-                            .size(11.8)
-                            .color(ACCENT_CYAN),
-                    );
-                    ui.add_space(3.0);
-                    ui.horizontal(|ui| {
-                        for item in &rec.boots {
-                            render_item_tile(
-                                ui,
-                                ctx,
-                                icons,
-                                item,
-                                catalog,
-                                34.0,
-                                Color32::from_rgb(72, 130, 198),
-                            );
-                        }
-                    });
-                });
-            }
-        });
-
-        if !rec.situational.is_empty() {
-            ui.add_space(10.0);
-            ui.label(
-                RichText::new("Situacional (pasá el mouse para detalles)")
-                    .strong()
-                    .size(11.8)
-                    .color(TEXT_MUTED),
+        let mut core_names = div().flex().flex_col().gap(px(2.0));
+        for (idx, item) in rec.core.iter().enumerate() {
+            let gold = catalog
+                .item_gold(item.id)
+                .map(|g| format!(" ({}g)", g))
+                .unwrap_or_default();
+            core_names = core_names.child(
+                div()
+                    .text_size(px(11.8))
+                    .text_color(text_secondary())
+                    .child(format!(
+                        "{}. {}{}",
+                        idx + 1,
+                        catalog.item_name(item.id),
+                        gold
+                    )),
             );
-            ui.add_space(4.0);
-            ui.horizontal_wrapped(|ui| {
-                for item in &rec.situational {
-                    render_item_tile(ui, ctx, icons, item, catalog, 36.0, BORDER_SUBTLE);
-                }
-            });
-            ui.add_space(4.0);
-            let names: Vec<String> = rec
-                .situational
-                .iter()
-                .map(|i| catalog.item_name(i.id))
-                .collect();
-            ui.label(RichText::new(names.join(" · ")).size(11.0).color(TEXT_MUTED));
         }
-    });
+
+        body = body.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(5.0))
+                .child(
+                    div()
+                        .text_size(px(12.0))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(accent_gold())
+                        .child("Core Build (en orden)"),
+                )
+                .child(core_icons)
+                .child(core_names),
+        );
+    }
+
+    // Starters + Boots row
+    if !rec.starters.is_empty() || !rec.boots.is_empty() {
+        let mut sb_row = div().flex().flex_wrap().items_start().gap(px(16.0));
+
+        if !rec.starters.is_empty() {
+            let mut starter_icons = div().flex().items_center().gap(px(5.0));
+            for (idx, item) in rec.starters.iter().enumerate() {
+                starter_icons = starter_icons.child(render_item_tile(
+                    format!("starter-item-{}-{}", idx, item.id),
+                    icons,
+                    item,
+                    catalog,
+                    34.0,
+                    border_subtle(),
+                ));
+            }
+            sb_row = sb_row.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(4.0))
+                    .child(
+                        div()
+                            .text_size(px(11.8))
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(accent_cyan())
+                            .child("Inicio"),
+                    )
+                    .child(starter_icons),
+            );
+        }
+
+        if !rec.boots.is_empty() {
+            let mut boot_icons = div().flex().items_center().gap(px(5.0));
+            for (idx, item) in rec.boots.iter().enumerate() {
+                boot_icons = boot_icons.child(render_item_tile(
+                    format!("boot-item-{}-{}", idx, item.id),
+                    icons,
+                    item,
+                    catalog,
+                    34.0,
+                    rgb(0x4882c6).into(),
+                ));
+            }
+            sb_row = sb_row.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(4.0))
+                    .child(
+                        div()
+                            .text_size(px(11.8))
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(accent_cyan())
+                            .child("Botas"),
+                    )
+                    .child(boot_icons),
+            );
+        }
+
+        body = body.child(sb_row);
+    }
+
+    // Situational items
+    if !rec.situational.is_empty() {
+        let mut sit_icons = div().flex().flex_wrap().items_center().gap(px(5.0));
+        for (idx, item) in rec.situational.iter().enumerate() {
+            sit_icons = sit_icons.child(render_item_tile(
+                format!("sit-item-{}-{}", idx, item.id),
+                icons,
+                item,
+                catalog,
+                36.0,
+                border_subtle(),
+            ));
+        }
+
+        let names: Vec<String> = rec
+            .situational
+            .iter()
+            .map(|i| catalog.item_name(i.id))
+            .collect();
+
+        body = body.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(5.0))
+                .child(
+                    div()
+                        .text_size(px(11.8))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(text_muted())
+                        .child("Situacional (pasá el mouse para detalles)"),
+                )
+                .child(sit_icons)
+                .child(
+                    div()
+                        .text_size(px(11.0))
+                        .text_color(text_muted())
+                        .child(names.join(" · ")),
+                ),
+        );
+    }
+
+    card_frame("BUILD RECOMENDADA", body)
 }
 
 fn render_item_tile(
-    ui: &mut egui::Ui,
-    ctx: &egui::Context,
+    id: impl Into<SharedString>,
     icons: &mut IconCache,
     item: &ItemEntry,
     catalog: &GameCatalog,
-    size: f32,
-    border: Color32,
-) {
+    size_px: f32,
+    border: Hsla,
+) -> AnyElement {
     let name = catalog.item_name(item.id);
     let gold = catalog
         .item_gold(item.id)
@@ -142,6 +205,6 @@ fn render_item_tile(
     let tooltip = format!("{}{}{}{}", name, qty, gold, note);
 
     let key = format!("item_{}_{}", catalog.patch, item.id);
-    let tex = icons.get_or_load(ctx, &key, catalog.item_icon_url(item.id));
-    render_icon_box(ui, tex, size, border, &tooltip);
+    let path = icons.get_or_load(&key, catalog.item_icon_url(item.id));
+    icon_box(id, path, size_px, border, tooltip)
 }

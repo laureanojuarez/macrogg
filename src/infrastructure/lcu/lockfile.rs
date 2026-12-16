@@ -10,16 +10,42 @@ pub struct LcuCredentials {
     pub protocol: String,
 }
 
+#[cfg(target_os = "windows")]
 const FALLBACK_DRIVES: &[&str] = &["C", "D", "E", "F", "G"];
 
 pub fn discover_lockfile() -> Option<LcuCredentials> {
-    for drive in FALLBACK_DRIVES {
-        let candidate = PathBuf::from(format!(
-            r"{}:\Riot Games\League of Legends\lockfile",
-            drive
-        ));
-        if let Some(creds) = parse_lockfile(&candidate) {
-            return Some(creds);
+    #[cfg(target_os = "windows")]
+    {
+        for drive in FALLBACK_DRIVES {
+            let candidate = PathBuf::from(format!(
+                r"{}:\Riot Games\League of Legends\lockfile",
+                drive
+            ));
+            if let Some(creds) = parse_lockfile(&candidate) {
+                return Some(creds);
+            }
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        let mut candidates = vec![PathBuf::from(
+            "/Applications/League of Legends.app/Contents/LoL/lockfile",
+        )];
+        if let Ok(home) = std::env::var("HOME") {
+            candidates.push(
+                PathBuf::from(home)
+                    .join("Applications")
+                    .join("League of Legends.app")
+                    .join("Contents")
+                    .join("LoL")
+                    .join("lockfile"),
+            );
+        }
+        for candidate in candidates {
+            if let Some(creds) = parse_lockfile(&candidate) {
+                return Some(creds);
+            }
         }
     }
 
@@ -38,7 +64,11 @@ fn find_from_running_process() -> Option<LcuCredentials> {
 
     for process in sys.processes().values() {
         let name = process.name().to_string_lossy().to_ascii_lowercase();
-        if name == "leagueclientux.exe" || name == "leagueclient.exe" {
+        let is_league = matches!(
+            name.as_str(),
+            "leagueclientux.exe" | "leagueclient.exe" | "leagueclientux" | "leagueclient"
+        );
+        if is_league {
             if let Some(creds) = parse_from_cmd(process.cmd()) {
                 return Some(creds);
             }

@@ -1,6 +1,6 @@
 # Macro.gg
 
-Alternativa nativa y ultra liviana a iTero.gg escrita **100% en Rust** con `egui` (sin Electron ni Overwolf).
+Alternativa nativa y ultra liviana a iTero.gg escrita **100% en Rust** con `GPUI` (sin Electron ni Overwolf), compatible con **Windows y macOS**.
 
 ## Qué hace esta primera versión (MVP)
 
@@ -12,13 +12,16 @@ Alternativa nativa y ultra liviana a iTero.gg escrita **100% en Rust** con `egui
   - Presets curados para campeones populares + generador automático por arquetipo y rol para los 170+ campeones.
   - **Adaptación a la composición enemiga en Champ Select**: ajusta botas (Mercurio vs AP/CC, Blindadas vs AD), fragmento defensivo (Tenacidad vs mucho CC) e ítems situacionales (corta-curas, penetración, MR/Armadura).
   - Overrides externos en `data/builds.json` (ver [data/builds.example.json](data/builds.example.json)) para enchufar a futuro estadísticas por parche o un modelo ML/Riot API sin recompilar.
-- **Interfaz minimalista con `egui`**: modo oscuro compacto, buscador instantáneo para ver builds incluso con LoL cerrado, botón "Fijar" (siempre encima) y consumo mínimo (~20–35 MB de RAM y ~0% CPU en reposo).
+- **Interfaz nativa GPU-acelerada con `GPUI`**: modo oscuro Hextech, tipografía nativa, buscador instantáneo para ver builds incluso con LoL cerrado, botón "Fijar" (siempre encima en Windows) y consumo mínimo de recursos.
 
 ## Cómo compilar y ejecutar desde VS Code
 
-El proyecto usa [rust-toolchain.toml](rust-toolchain.toml) apuntando a `stable-x86_64-pc-windows-gnu` junto con **WinLibs (MinGW-w64)** — sin necesidad de Visual Studio.
+El proyecto usa [rust-toolchain.toml](rust-toolchain.toml) en el canal `stable` (MSVC en Windows, nativo en macOS):
 
-Desde la terminal de VS Code (reiniciala una vez después de instalar WinLibs para cargar el `PATH`):
+- **Windows**: requiere Rust `stable-x86_64-pc-windows-msvc` + **Visual Studio Build Tools** (*Desarrollo para el escritorio con C++* + Windows 10/11 SDK).
+- **macOS**: requiere Rust `stable` + Xcode Command Line Tools (`xcode-select --install`).
+
+Desde la terminal de VS Code:
 
 ```powershell
 # Correr tests
@@ -68,7 +71,7 @@ cargo build --release
   - `lcu/` — `LcuHttpGateway`, descubrimiento de `lockfile`, Champ Select, runas, Item Sets y Summoner Spells.
   - `ddragon_client.rs` — Adaptador HTTP + caché de Data Dragon.
   - `json_build_repo.rs` y `json_settings_repo.rs` — Repositorios locales en JSON.
-- `src/ui/` — **Presentación (`egui`) dividida por componente (SRP)**:
+- `src/ui/` — **Presentación (`GPUI`) dividida por componente (SRP)**:
   - `theme.rs`, `icons.rs`, `top_bar.rs`, `controls.rs`, `coach_card.rs`, `hero_card.rs`, `draft_card.rs`, `build_panel.rs`, `runes_panel.rs`, `mod.rs`.
-- `src/main.rs` — **Composition Root** (~75 líneas que conectan los adaptadores reales con la aplicación).
+- `src/main.rs` — **Composition Root** (conecta los adaptadores reales con la aplicación y GPUI).
 - `src/bin/macrogg_sync.rs` — Recolector CLI High-Elo & OTP vía Riot API.

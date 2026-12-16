@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use macrogg::domain::catalog::GameCatalog;
 use macrogg::domain::models::{ExternalBuildEntry, Role, RunePageRecommendation};
 use macrogg::infrastructure::ddragon_client;

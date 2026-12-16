@@ -3,16 +3,12 @@ use crate::application::state::AppSettings;
 use std::fs;
 use std::path::PathBuf;
 
-/// Concrete adapter that persists user settings in `%LOCALAPPDATA%\macrogg\settings.json`.
+/// Concrete adapter that persists user settings in the platform app data directory.
 pub struct JsonSettingsRepository;
 
 impl JsonSettingsRepository {
     fn path() -> PathBuf {
-        if let Ok(local) = std::env::var("LOCALAPPDATA") {
-            PathBuf::from(local).join("macrogg").join("settings.json")
-        } else {
-            PathBuf::from("settings.json")
-        }
+        crate::infrastructure::paths::app_data_dir().join("settings.json")
     }
 }
 

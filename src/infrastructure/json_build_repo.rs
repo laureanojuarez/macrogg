@@ -18,9 +18,7 @@ impl BuildRepository for JsonBuildRepository {
                 }
             }
         }
-        if let Ok(local) = std::env::var("LOCALAPPDATA") {
-            candidates.push(PathBuf::from(local).join("macrogg").join("builds.json"));
-        }
+        candidates.push(crate::infrastructure::paths::app_data_dir().join("builds.json"));
 
         for path in candidates {
             if let Ok(raw) = fs::read_to_string(&path) {
